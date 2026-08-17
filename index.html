@@ -146,18 +146,27 @@ body.playing #screenGame.card{
 }
 .lvl-btn.lockedb .meta-mini{opacity:.85}
 .lvl-btn .lk{font-size:18px; display:flex; align-items:center; flex:0 0 auto}
-.lvl-btn .ll{display:flex; align-items:center; gap:8px; text-align:left}
+.lvl-btn .ll{display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-width:0}
+.lvl-btn .lvl-name{display:flex; align-items:center; gap:8px}
 .lvl-btn .stars{font-size:13px}
-.lvl-btn .meta-mini{display:block; font-size:10px; color:var(--muted); margin-top:2px}
+.lvl-btn .meta-mini{font-size:10px; color:var(--muted)}
+.lvl-btn .best-line{font-size:12px; color:var(--gold); letter-spacing:.3px}
 
 /* Scores */
 .scores-box{margin-top:6px; background:rgba(255,255,255,0.04); border:1px solid rgba(168,85,247,0.25); border-radius:14px; padding:14px}
 .scores-box .sh{font-family:'Bangers',cursive; letter-spacing:1px; color:var(--gold); font-size:16px; margin-bottom:10px; text-align:center}
-.score-row{display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-radius:10px; margin-bottom:6px; font-size:13px; background:rgba(255,255,255,0.03)}
-.score-row .rank{font-family:'Bangers',cursive; font-size:18px; width:26px}
+.score-row{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; margin-bottom:6px; font-size:13px; background:rgba(255,255,255,0.03)}
+.score-row .rank{font-family:'Bangers',cursive; font-size:18px; width:26px; flex:0 0 auto; text-align:center}
 .score-row.r1 .rank{color:#FFD700}.score-row.r2 .rank{color:#d1d5db}.score-row.r3 .rank{color:#cd7f32}
-.score-row .val{font-family:'Bangers',cursive; letter-spacing:1px; color:var(--green-l); font-size:16px}
+.score-row .sinfo{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px}
+.score-row .pname{font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.score-row .val{font-family:'Bangers',cursive; letter-spacing:1px; color:var(--green-l); font-size:16px; flex:0 0 auto; white-space:nowrap}
 .score-row .meta{font-size:10px; color:var(--muted)}
+/* la ligne du joueur, qu'il soit sur le podium ou plus bas */
+.score-row.mine{background:rgba(255,215,0,0.10); box-shadow:inset 0 0 0 1px rgba(255,215,0,0.45)}
+.score-row.mine .pname{color:var(--gold)}
+.score-sep{height:1px; background:rgba(168,85,247,0.3); margin:9px 2px}
+.board-note{font-size:10px; color:var(--orange-l); text-align:center; margin-top:9px; line-height:1.5}
 .no-scores{text-align:center; color:var(--muted); font-size:12px; padding:8px; line-height:1.6}
 
 /* ===== GAME SCREEN ===== */
@@ -441,6 +450,7 @@ const IMG = {
    ===================================================================== */
 const WALLET_PAGE = 'https://franclecoq.github.io/Wallet/connect-wallet.html';
 const BACKEND     = 'https://mubqtnqulpyehkgubhnh.supabase.co/functions/v1';
+const SCORES_EP   = BACKEND + '/chickenblast-scores';
 const COMP_LIVES  = 3;
 
 const tg = window.Telegram?.WebApp;
@@ -493,10 +503,15 @@ const I18N = {
     goal:'Objectif : %D / %G lignes',
     freeGoal:'Score %S · record %B',
     blocks:['petits blocs','blocs moyens','gros blocs'],
+    bestLine:'🏅 Meilleur score : %S',
     walletFranc:'✅ <b>$FRANC detecte !</b>', walletNo:'⚠️ Wallet connecte — aucun $FRANC',
     walletNone:'👛 Wallet non connecte',
     wConnected:'✅ Connecte', wNoFranc:'⚠️ Connecte — aucun $FRANC', wNotConnected:'Non connecte',
     newScore:'🎉 Nouveau record ! $FRANC sauvegarde',
+    you:'Toi', loadingBoard:'Chargement du classement…',
+    offlineBoard:'⚠️ Classement local (hors ligne)',
+    localBoard:'⚠️ Scores locaux — ouvre le jeu dans Telegram pour le classement mondial',
+    keptBest:'Ton meilleur score est conserve',
     legend:'Glisse un bloc sur la grille · remplis une <b>ligne</b> ou une <b>colonne</b> pour l\'exploser !',
     rulesFree:'grille %N · %B · sans fin'
   },
@@ -527,16 +542,25 @@ const I18N = {
     goal:'Goal: %D / %G lines',
     freeGoal:'Score %S · best %B',
     blocks:['small blocks','medium blocks','big blocks'],
+    bestLine:'🏅 Best score: %S',
     walletFranc:'✅ <b>$FRANC detected!</b>', walletNo:'⚠️ Wallet connected — no $FRANC',
     walletNone:'👛 Wallet not connected',
     wConnected:'✅ Connected', wNoFranc:'⚠️ Connected — no $FRANC', wNotConnected:'Not connected',
     newScore:'🎉 New record! $FRANC saved',
+    you:'You', loadingBoard:'Loading leaderboard…',
+    offlineBoard:'⚠️ Local leaderboard (offline)',
+    localBoard:'⚠️ Local scores — open the game in Telegram for the world ranking',
+    keptBest:'Your best score is kept',
     legend:'Drag a block onto the grid · fill a <b>row</b> or a <b>column</b> to blast it!',
     rulesFree:'%N grid · %B · endless'
   }
 };
 let lang = localStorage.getItem('flccb_lang') || 'fr';
 function t(k){return I18N[lang][k]}
+/* nombres au format de la langue courante (1 234 en fr, 1,234 en en) */
+function fmt(n){ return Number(n||0).toLocaleString(lang==='fr'?'fr-FR':'en-GB'); }
+/* les pseudos viennent de Telegram : on les echappe avant de les injecter */
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ---------- Block shapes ----------
    tier 1 = small & forgiving, tier 3 = long bars and fat blocks.
@@ -763,7 +787,7 @@ function renderWalletStatus(){
       sub.textContent='Unlocked via ⭐';
     } else {
       const sym = unlockReason==='ton' ? '💎' : '◎';   // 💎 TON · ◎ Solana
-      const bal = francBalance ? Number(francBalance).toLocaleString() : '?';
+      const bal = francBalance ? fmt(francBalance) : '?';
       sub.textContent=`${t('wConnected')} ${sym} · ${bal} $FRANC`;
     }
   } else if(walletLinked){
@@ -794,6 +818,7 @@ function openCompetition(){
   if(!isHolder){ showLockModal('comp'); return; }
   document.getElementById('btnResume').style.display = loadCompSave()? 'flex':'none';
   renderScores(); show('screenComp');
+  loadBoard();          // rafraichit le classement a chaque ouverture
 }
 function newCompetition(){ clearCompSave(); G=freshGame('comp',0); startGame(); }
 function resumeCompetition(){
@@ -807,7 +832,51 @@ function saveComp(){ if(!G||G.mode!=='comp')return; localStorage.setItem('flccb_
 function clearCompSave(){localStorage.removeItem('flccb_compSave');}
 function persist(){ if(G&&G.mode==='comp'){ G.elapsed=Date.now()-G.startTime; saveComp(); } }
 
-/* ---- Scores (top 3) ---- */
+/* =====================================================================
+   SCORES — classement Supabase (table chickenblast_scores)
+   Un joueur = une ligne, on ne garde que son meilleur run. Le serveur
+   renvoie le podium + la ligne du joueur avec son rang, meme hors podium.
+   Le localStorage sert de repli quand on joue hors Telegram (pas
+   d'identite) ou quand le reseau tombe.
+   ===================================================================== */
+const MEDALS=['🥇','🥈','🥉'];
+let board=null;              // {top:[], me:{}|null, total:N} renvoye par le serveur
+let boardState='idle';       // 'idle' | 'loading' | 'ok' | 'error'
+
+async function callScores(action, extra){
+  const body={action, ...extra};
+  if(tg?.initData) body.initData=tg.initData;
+  const res=await fetch(SCORES_EP,{
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+  });
+  return await res.json();
+}
+async function loadBoard(){
+  if(boardState==='loading') return;
+  boardState='loading'; renderScores();
+  try{
+    const d=await callScores('top');
+    if(!d?.ok) throw new Error(d?.error||'ko');
+    board=d; boardState='ok';
+  }catch(e){ boardState='error'; }
+  renderScores();
+}
+/* fin de partie Aventure : on pousse le run, le serveur ne garde que le meilleur */
+async function submitRun(franc, levelsCleared){
+  saveScore(franc, levelsCleared);          // trace locale, toujours
+  if(!tg?.initData){ boardState='error'; renderScores(); return; }
+  boardState='loading'; renderScores();
+  try{
+    const d=await callScores('submit',{score:franc, levels:levelsCleared});
+    if(!d?.ok) throw new Error(d?.error||'ko');
+    board=d; boardState='ok';
+    toast(d.improved ? `${t('newScore')} · ${fmt(franc)} $FRANC`
+                     : `${t('keptBest')} · ${fmt(d.me?.score ?? franc)} $FRANC`);
+  }catch(e){ boardState='error'; }
+  renderScores();
+}
+
+/* ---- repli local (hors Telegram / reseau coupe) ---- */
 function getScores(){try{return JSON.parse(localStorage.getItem('flccb_scores')||'[]');}catch(e){return [];}}
 function saveScore(franc, levelsCleared){
   const arr=getScores();
@@ -815,20 +884,50 @@ function saveScore(franc, levelsCleared){
   arr.sort((a,b)=>b.score-a.score);
   localStorage.setItem('flccb_scores',JSON.stringify(arr.slice(0,3)));
 }
-function renderScores(){
-  const box=document.getElementById('scoresList'); const arr=getScores();
-  if(arr.length===0){box.innerHTML=`<div class="no-scores">${t('noScores').replace('\n','<br>')}</div>`;return;}
-  const medals=['🥇','🥈','🥉'];
-  box.innerHTML=arr.map((s,i)=>{
-    const d=new Date(s.date); const ds=d.toLocaleDateString(lang==='fr'?'fr-FR':'en-GB',{day:'2-digit',month:'2-digit'});
-    return `<div class="score-row r${i+1}">
-      <span class="rank">${medals[i]}</span>
-      <span style="flex:1">
-        <span class="val">🪙 ${(s.franc||s.score).toLocaleString()}</span>
-        <span class="meta"> $FRANC · ${s.levels} ${t('levelWord')}${s.levels>1?'s':''} · ${ds}</span>
+
+function scoreRow({rank, name, score, levels, mine, cls}){
+  return `<div class="score-row${cls?' '+cls:''}${mine?' mine':''}">
+      <span class="rank">${rank}</span>
+      <span class="sinfo">
+        <span class="pname">${esc(name)}</span>
+        <span class="meta">${levels} ${t('levelWord')}${levels>1?'s':''}</span>
       </span>
+      <span class="val">🪙 ${fmt(score)}</span>
     </div>`;
-  }).join('');
+}
+
+function renderScores(){
+  const box=document.getElementById('scoresList');
+  if(!box) return;
+
+  if(boardState==='loading' && !board){
+    box.innerHTML=`<div class="no-scores">${t('loadingBoard')}</div>`; return;
+  }
+
+  // ── classement serveur ──
+  if(board && Array.isArray(board.top)){
+    const top=board.top, me=board.me;
+    let html = top.length
+      ? top.map((s,i)=>scoreRow({rank:MEDALS[i]||('#'+s.rank), name:s.name, score:s.score, levels:s.levels, mine:s.me, cls:'r'+(i+1)})).join('')
+      : `<div class="no-scores">${t('noScores').replace('\n','<br>')}</div>`;
+    // hors podium : on ajoute sa ligne pour qu'il voie ou il se situe
+    if(me && !top.some(s=>s.me)){
+      html+=`<div class="score-sep"></div>`+
+        scoreRow({rank:'📍', name:`${t('you')} · #${me.rank}`, score:me.score, levels:me.levels, mine:true});
+    }
+    box.innerHTML=html;
+    return;
+  }
+
+  // ── repli local ──
+  const arr=getScores();
+  let html = arr.length
+    ? arr.map((s,i)=>scoreRow({
+        rank:MEDALS[i], name:t('you'), score:(s.franc||s.score), levels:s.levels, mine:true, cls:'r'+(i+1)
+      })).join('')
+    : `<div class="no-scores">${t('noScores').replace('\n','<br>')}</div>`;
+  html+=`<div class="board-note">${tg?.initData ? t('offlineBoard') : t('localBoard')}</div>`;
+  box.innerHTML=html;
 }
 
 /* =====================================================================
@@ -842,8 +941,11 @@ function renderLevelList(){
     btn.className='lvl-btn '+(unlocked?'unlocked':'lockedb');
     const rules=t('rulesFree').replace('%N',`${lv.n}×${lv.n}`).replace('%B',t('blocks')[lv.tier-1]);
     const best=getBest(i);
-    btn.innerHTML=`<span class="ll"><span class="stars">${lv.stars}</span> ${t('lvl')[i]}
-        <span class="meta-mini">${rules}${best?` · 🏆 ${best.toLocaleString()}`:''}</span></span>
+    btn.innerHTML=`<span class="ll">
+        <span class="lvl-name"><span class="stars">${lv.stars}</span> ${t('lvl')[i]}</span>
+        <span class="meta-mini">${rules}</span>
+        ${best?`<span class="best-line">${t('bestLine').replace('%S',fmt(best))}</span>`:''}
+      </span>
       <span class="lk">${unlocked?LOCK_OPEN:LOCK_CLOSED}</span>`;
     btn.onclick=()=>{ if(!unlocked){showLockModal('lvl');return;} G=freshGame('free',i); startGame(); };
     list.appendChild(btn);
@@ -913,9 +1015,9 @@ function renderHUD(){
   let html='';
   if(G.mode==='comp'){
     html+=`<div class="chip lives"><span class="lab">${t('lives')}</span><span class="num">${'❤️'.repeat(G.lives)||'0'}</span></div>`;
-    html+=`<div class="chip franc"><span class="lab">${t('franc')}</span><span class="num">🪙 ${getFranc().toLocaleString()}</span></div>`;
+    html+=`<div class="chip franc"><span class="lab">${t('franc')}</span><span class="num">🪙 ${fmt(getFranc())}</span></div>`;
   }
-  html+=`<div class="chip score"><span class="lab">${t('score')}</span><span class="num" id="scoreNum">${G.score.toLocaleString()}</span></div>`;
+  html+=`<div class="chip score"><span class="lab">${t('score')}</span><span class="num" id="scoreNum">${fmt(G.score)}</span></div>`;
   html+=`<div class="chip time"><span class="lab">${t('time')}</span><span class="num" id="timeNum">0:00</span></div>`;
   hud.innerHTML=html;
 }
@@ -929,7 +1031,7 @@ function renderGoal(){
   } else {
     const best=Math.max(getBest(G.levelIndex), G.score);
     bar.style.width=(best? Math.min(100, Math.round(100*G.score/Math.max(best,1))):0)+'%';
-    txt.textContent=t('freeGoal').replace('%S',G.score.toLocaleString()).replace('%B',getBest(G.levelIndex).toLocaleString());
+    txt.textContent=t('freeGoal').replace('%S',fmt(G.score)).replace('%B',fmt(getBest(G.levelIndex)));
   }
 }
 
@@ -1251,7 +1353,7 @@ function onLose(){
       persist();
       showModal({
         img:IMG.coq_triste, cls:'lose', title:t('loseTitle'),
-        score:`🎯 ${G.score.toLocaleString()}`,
+        score:`🎯 ${fmt(G.score)}`,
         text:t('loseTextU'),
         btn1:t('replay'), btn2:t('toMenu'),
         action1:()=>{ const lvl=G.levelIndex, lives=G.lives, fe=G.francEarned, sc=G.score;
@@ -1269,8 +1371,8 @@ function onLose(){
     showModal({
       img: isBest?IMG.coq_coeur:IMG.coq_triste, cls: isBest?'win':'lose',
       title: isBest? t('newBest') : t('freeOver'),
-      score:`🎯 ${G.score.toLocaleString()}`,
-      text:`${t('bestScore')} ${getBest(G.levelIndex).toLocaleString()}`,
+      score:`🎯 ${fmt(G.score)}`,
+      text:`${t('bestScore')} ${fmt(getBest(G.levelIndex))}`,
       btn1:t('replay'), btn2:t('backMenu'),
       action1:()=>{G=freshGame('free',G.levelIndex); closeModal(); startGame();},
       action2:()=>{closeModal(); renderLevelList(); show('screenFree');}
@@ -1281,11 +1383,11 @@ function onLose(){
 function onGameOver(){
   const francRun=(G.francEarned||0);
   const levelsCleared=Math.max(1,G.levelIndex);
-  saveScore(francRun, levelsCleared); clearCompSave();
+  submitRun(francRun, levelsCleared); clearCompSave();
   setMiniCoq(IMG.coq_triste, 30000);
   showModal({
     img:IMG.coq_triste, cls:'lose', title:t('gameOver'),
-    score:`🪙 ${francRun.toLocaleString()} $FRANC`,
+    score:`🪙 ${fmt(francRun)} $FRANC`,
     text:t('gameOverText'),
     btn1:t('replay'), btn2:t('backMenu'),
     action1:()=>{closeModal(); newCompetition();},
@@ -1296,10 +1398,10 @@ function onGameOver(){
 function finishCompetition(){
   const francRun=(G.francEarned||0);
   const levelsCleared=G.levelIndex + 1;
-  saveScore(francRun, levelsCleared); clearCompSave();
+  clearCompSave();
   closeModal();
-  toast(`${t('newScore')} · ${francRun.toLocaleString()} $FRANC`);
-  renderScores(); show('screenComp');
+  submitRun(francRun, levelsCleared);   // toast + classement geres dedans
+  show('screenComp');
   document.getElementById('btnResume').style.display='none';
 }
 

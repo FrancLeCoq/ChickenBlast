@@ -40,9 +40,18 @@ Pas de rotation, pas de chrono qui presse : le seul ennemi, c'est la grille qui 
 - Outil : **−200 $FRANC** (max **2 par niveau**)
   - 🔨 **Marteau** — casse un bloc déjà posé
   - 🔄 **Nouveaux blocs** — remplace les trois blocs en attente
-- Le **TOP 3** est classé selon les $FRANC gagnés sur une partie
-
 > 💡 Les $FRANC du jeu sont **virtuels** (score interne) et n'ont aucune valeur monétaire.
+
+### 🏅 Classement mondial
+
+Le TOP 3 du mode Aventure est **partagé entre tous les joueurs** (Supabase, table `chickenblast_scores`).
+
+- **Un joueur = une ligne** : seul son **meilleur** run est conservé. Un nouveau run n'écrase le précédent que s'il est **strictement supérieur**.
+- Le joueur voit le **podium** et, s'il n'y est pas, **sa propre ligne avec son rang** (`📍 Toi · #12`) juste en dessous. S'il est sur le podium, sa ligne y est simplement surlignée.
+- Le classement est **lisible sans Telegram** (sur GitHub Pages) — simplement sans ligne « Toi », faute d'identité.
+- Hors Telegram ou réseau coupé, le jeu retombe sur les scores stockés en local et l'affiche clairement.
+
+L'écriture passe par l'Edge Function `chickenblast-scores`, qui **vérifie la signature HMAC-SHA256 des `initData` Telegram** avec `BOT_TOKEN` : sans signature valide, aucun score n'est enregistré. Les scores hors bornes et les pseudos contenant du markup sont également rejetés.
 
 La partie en cours en mode Aventure est **sauvegardée automatiquement** : le bouton *Reprendre* la restaure telle quelle (grille, blocs, vies, score).
 
