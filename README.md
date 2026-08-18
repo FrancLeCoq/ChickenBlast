@@ -61,7 +61,8 @@ Si le record tombe, la mention **NOUVEAU RECORD** s'affiche et un bouton *Voir l
 
 Le TOP 3 du mode Aventure est **partagé entre tous les joueurs** (Supabase, table `chickenblast_scores`), accessible par le bouton **CLASSEMENT AVENTURE** du menu.
 
-- **Un joueur = une ligne** : seul son **meilleur** run est conservé. Un nouveau run n'écrase le précédent que s'il est **strictement supérieur**.
+- **Un joueur = une ligne** : seul son **meilleur** run est conservé. Un nouveau run n'écrase le précédent que s'il rapporte **plus de $FRANC**, ou **autant en moins de temps**.
+- **Ex aequo départagés au temps** : à $FRANC égaux, la partie la plus rapide passe devant. La durée du run s'affiche entre parenthèses à gauche des points (`(2:00) 🪙 3 000`).
 - Le joueur voit le **podium**, trois petits points, puis **sa propre ligne avec son rang** (`📍 Toi · #5`). S'il est sur le podium, sa ligne y est simplement surlignée au lieu d'être répétée.
 - Le classement est **lisible sans Telegram** (sur GitHub Pages) — simplement sans ligne « Toi », faute d'identité.
 - Hors Telegram ou réseau coupé, le jeu retombe sur les scores stockés en local et l'affiche clairement.
