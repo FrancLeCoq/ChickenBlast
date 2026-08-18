@@ -166,6 +166,9 @@ body.playing #screenGame.card{
 /* la ligne du joueur, qu'il soit sur le podium ou plus bas */
 .score-row.mine{background:rgba(255,215,0,0.10); box-shadow:inset 0 0 0 1px rgba(255,215,0,0.45)}
 .score-row.mine .pname{color:var(--gold)}
+/* temps du run, a gauche des points : departage les ex aequo */
+.score-row .rtime{font-size:11px; color:var(--cyan); flex:0 0 auto; white-space:nowrap; opacity:.95}
+
 /* petits points entre le podium et la ligne du joueur */
 .score-dots{text-align:center; color:var(--muted); letter-spacing:4px; font-size:15px; line-height:1; margin:7px 0 9px; opacity:.7}
 
@@ -565,6 +568,7 @@ const I18N = {
     thisRun:'CETTE PARTIE', yourBest:'TON RECORD', oldBest:'ANCIEN RECORD', lvlShort:'niv.',
     newRecordTitle:'NOUVEAU RECORD !', beatenBy:'⬆ +%S $FRANC de mieux !',
     missedBy:'Il te manque %S $FRANC pour battre ton record',
+    beatenByTime:'⏱ Meme score, mais plus vite !',
     firstRun:'Premiere partie : c\'est ton record de depart !',
     seeBoard:'🏅 Voir le classement', savingScore:'Enregistrement…',
     you:'Toi', loadingBoard:'Chargement du classement…',
@@ -613,6 +617,7 @@ const I18N = {
     thisRun:'THIS RUN', yourBest:'YOUR RECORD', oldBest:'PREVIOUS RECORD', lvlShort:'lvl',
     newRecordTitle:'NEW RECORD!', beatenBy:'⬆ +%S $FRANC better!',
     missedBy:'%S $FRANC short of your record',
+    beatenByTime:'⏱ Same score, but faster!',
     firstRun:'First run: that is your starting record!',
     seeBoard:'🏅 See the ranking', savingScore:'Saving…',
     you:'You', loadingBoard:'Loading leaderboard…',
@@ -762,9 +767,19 @@ function freshGame(mode, levelIndex){
     elapsed:0,
     lives: mode==='comp'?COMP_LIVES:null,
     francEarned: 0,
+    runMs: 0,          // temps des niveaux DEJA termines de ce run
   };
 }
 let timerInt=null;
+/* Duree totale du run : niveaux deja termines + niveau en cours.
+   Sert a departager les ex aequo au classement. */
+function runElapsed(g){ return (g.runMs||0) + Math.max(0, Date.now()-g.startTime); }
+/* m:ss — le format lisible d'une duree de partie */
+function fmtTime(ms){
+  if(ms==null) return null;
+  const sec=Math.round(ms/1000);
+  return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+}
 
 /* =====================================================================
    SCREEN MGMT
@@ -955,12 +970,12 @@ async function loadBoard(){
 }
 /* Fin de partie Aventure : on n'appelle Supabase QUE si le record est battu.
    Une partie ordinaire ne declenche donc aucun appel. */
-async function submitRun(franc, levelsCleared){
-  setMyBest(franc, levelsCleared);          // record local, toujours
+async function submitRun(franc, levelsCleared, runMs){
+  setMyBest(franc, levelsCleared, runMs);   // record local, toujours
   saveScore(franc, levelsCleared);          // trace locale de repli
   if(!tg?.initData) return false;           // hors Telegram : rien a envoyer
   try{
-    const d=await callScores('submit',{score:franc, levels:levelsCleared});
+    const d=await callScores('submit',{score:franc, levels:levelsCleared, duration_ms:runMs});
     if(!d?.ok) throw new Error(d?.error||'ko');
     board=d; boardState='ok';               // la reponse contient deja le classement
     syncMyBestFromServer(d.me);
@@ -976,17 +991,21 @@ async function submitRun(franc, levelsCleared){
 function getMyBest(){
   try{ return JSON.parse(localStorage.getItem('flccb_myBest')) || null; }catch(e){ return null; }
 }
-function setMyBest(score, levels){
-  const b=getMyBest();
-  if(!b || score>b.score) localStorage.setItem('flccb_myBest', JSON.stringify({score, levels, date:Date.now()}));
+function setMyBest(score, levels, ms){
+  if(isRecord(score, ms)) localStorage.setItem('flccb_myBest', JSON.stringify({score, levels, ms, date:Date.now()}));
 }
-function isRecord(score){ const b=getMyBest(); return !b || score>b.score; }
+/* Meme regle que le classement : plus de $FRANC, ou autant en moins de temps. */
+function isRecord(score, ms){
+  const b=getMyBest();
+  if(!b) return true;
+  if(score>b.score) return true;
+  return score===b.score && ms!=null && (b.ms==null || ms<b.ms);
+}
 /* Le serveur fait foi : on resynchronise le record local a chaque lecture. */
 function syncMyBestFromServer(me){
   if(!me) return;
-  const b=getMyBest();
-  if(!b || me.score>b.score)
-    localStorage.setItem('flccb_myBest', JSON.stringify({score:me.score, levels:me.levels, date:Date.now()}));
+  if(isRecord(me.score, me.ms))
+    localStorage.setItem('flccb_myBest', JSON.stringify({score:me.score, levels:me.levels, ms:me.ms, date:Date.now()}));
 }
 
 /* ---- repli local (hors Telegram / reseau coupe) ---- */
@@ -998,13 +1017,15 @@ function saveScore(franc, levelsCleared){
   localStorage.setItem('flccb_scores',JSON.stringify(arr.slice(0,3)));
 }
 
-function scoreRow({rank, name, score, levels, mine, cls}){
+function scoreRow({rank, name, score, levels, ms, mine, cls}){
+  const time=fmtTime(ms);
   return `<div class="score-row${cls?' '+cls:''}${mine?' mine':''}">
       <span class="rank">${rank}</span>
       <span class="sinfo">
         <span class="pname">${esc(name)}</span>
         <span class="meta">${levelsLabel(levels)}</span>
       </span>
+      ${time?`<span class="rtime">(${time})</span>`:''}
       <span class="val">🪙 ${fmt(score)}</span>
     </div>`;
 }
@@ -1021,12 +1042,12 @@ function renderScores(){
   if(board && Array.isArray(board.top)){
     const top=board.top, me=board.me;
     let html = top.length
-      ? top.map((s,i)=>scoreRow({rank:MEDALS[i]||('#'+s.rank), name:s.name, score:s.score, levels:s.levels, mine:s.me, cls:'r'+(i+1)})).join('')
+      ? top.map((s,i)=>scoreRow({rank:MEDALS[i]||('#'+s.rank), name:s.name, score:s.score, levels:s.levels, ms:s.ms, mine:s.me, cls:'r'+(i+1)})).join('')
       : `<div class="no-scores">${t('noScores').replace('\n','<br>')}</div>`;
     // hors podium : on ajoute sa ligne pour qu'il voie ou il se situe
     if(me && !top.some(s=>s.me)){
       html+=`<div class="score-dots">• • •</div>`+
-        scoreRow({rank:'📍', name:`${t('you')} · #${me.rank}`, score:me.score, levels:me.levels, mine:true});
+        scoreRow({rank:'📍', name:`${t('you')} · #${me.rank}`, score:me.score, levels:me.levels, ms:me.ms, mine:true});
     }
     box.innerHTML=html;
     return;
@@ -1036,7 +1057,7 @@ function renderScores(){
   const arr=getScores();
   let html = arr.length
     ? arr.map((s,i)=>scoreRow({
-        rank:MEDALS[i], name:t('you'), score:(s.franc||s.score), levels:s.levels, mine:true, cls:'r'+(i+1)
+        rank:MEDALS[i], name:t('you'), score:(s.franc||s.score), levels:s.levels, ms:s.ms, mine:true, cls:'r'+(i+1)
       })).join('')
     : `<div class="no-scores">${t('noScores').replace('\n','<br>')}</div>`;
   html+=`<div class="board-note">${tg?.initData ? t('offlineBoard') : t('localBoard')}</div>`;
@@ -1454,6 +1475,7 @@ function onWin(){
 function advanceComp(prev){
   const ng=freshGame('comp', prev.levelIndex+1);
   ng.lives=prev.lives; ng.francEarned=prev.francEarned; ng.score=prev.score;
+  ng.runMs=runElapsed(prev);          // le chrono du run continue
   return ng;
 }
 
@@ -1469,8 +1491,9 @@ function onLose(){
         score:`🎯 ${fmt(G.score)}`,
         text:t('loseTextU'),
         btn1:t('replay'), btn2:t('toMenu'),
-        action1:()=>{ const lvl=G.levelIndex, lives=G.lives, fe=G.francEarned, sc=G.score;
-          G=freshGame('comp',lvl); G.lives=lives; G.francEarned=fe; G.score=sc; closeModal(); startGame(); },
+        action1:()=>{ const lvl=G.levelIndex, lives=G.lives, fe=G.francEarned, sc=G.score, rm=runElapsed(G);
+          G=freshGame('comp',lvl); G.lives=lives; G.francEarned=fe; G.score=sc; G.runMs=rm;
+          closeModal(); startGame(); },
         action2:()=>finishCompetition()
       });
     } else {
@@ -1495,7 +1518,7 @@ function onLose(){
 
 function onGameOver(){
   clearCompSave();
-  endAdventureRun((G.francEarned||0), Math.max(1,G.levelIndex), 'over');
+  endAdventureRun((G.francEarned||0), Math.max(1,G.levelIndex), runElapsed(G), 'over');
 }
 
 /* =====================================================================
@@ -1505,9 +1528,9 @@ function onGameOver(){
    Supabase pour le consigner, et un bouton pour aller voir le classement
    mondial (qui declenche, lui, la lecture). Sinon : aucun appel.
    ===================================================================== */
-function endAdventureRun(francRun, levelsCleared, kind){
+function endAdventureRun(francRun, levelsCleared, runMs, kind){
   const before = getMyBest();              // record AVANT cette partie
-  const beaten = isRecord(francRun);
+  const beaten = isRecord(francRun, runMs);
   setMiniCoq(beaten ? IMG.coq_coeur : IMG.coq_triste, 30000);
 
   const backToComp = ()=>{
@@ -1519,7 +1542,7 @@ function endAdventureRun(francRun, levelsCleared, kind){
     img: beaten ? IMG.coq_coeur : IMG.coq_triste,
     cls: beaten ? 'win' : 'lose',
     title: beaten ? t('newRecordTitle') : (kind==='over' ? t('gameOver') : t('bravo')),
-    compare: compareHTML(francRun, levelsCleared, before, beaten),
+    compare: compareHTML(francRun, levelsCleared, runMs, before, beaten),
     text: beaten ? '' : (kind==='over' ? t('gameOverText') : ''),
     btn1: t('replay'),
     // le classement mondial n'est propose qu'apres un record
@@ -1531,14 +1554,14 @@ function endAdventureRun(francRun, levelsCleared, kind){
   });
 
   // Un appel, et seulement si le record tombe.
-  if(beaten) submitRun(francRun, levelsCleared);
-  else       setMyBest(francRun, levelsCleared);   // no-op si inferieur, garde la coherence
+  if(beaten) submitRun(francRun, levelsCleared, runMs);
+  else       setMyBest(francRun, levelsCleared, runMs);   // no-op si moins bon
 }
 
 function finishCompetition(){
   clearCompSave();
   closeModal();
-  endAdventureRun((G.francEarned||0), G.levelIndex + 1, 'quit');
+  endAdventureRun((G.francEarned||0), G.levelIndex + 1, runElapsed(G), 'quit');
 }
 
 /* =====================================================================
@@ -1589,32 +1612,34 @@ function modalAction3(){if(_a3)_a3();}
 
 /* Comparatif "cette partie" vs "ton record", affiche en fin de partie Aventure.
    `best` est le record AVANT la partie, pour que la comparaison ait du sens. */
-function compareHTML(runScore, runLevels, best, beaten){
+function compareHTML(runScore, runLevels, runMs, best, beaten){
   const hasBest   = !!best;
   const bestScore = hasBest ? best.score  : 0;
   const bestLvls  = hasBest ? best.levels : 0;
+  const bestMs    = hasBest ? best.ms     : null;
   let delta='';
   if(beaten){
-    delta = hasBest
-      ? `<span class="delta up">${t('beatenBy').replace('%S', fmt(runScore-bestScore))}</span>`
-      : `<span class="delta up">${t('firstRun')}</span>`;
+    if(!hasBest)                     delta=`<span class="delta up">${t('firstRun')}</span>`;
+    // ex aequo departage par le temps : on le dit, sinon "+0 $FRANC" serait absurde
+    else if(runScore===bestScore)    delta=`<span class="delta up">${t('beatenByTime')}</span>`;
+    else                             delta=`<span class="delta up">${t('beatenBy').replace('%S', fmt(runScore-bestScore))}</span>`;
   } else if(bestScore>runScore){
     delta = `<span class="delta down">${t('missedBy').replace('%S', fmt(bestScore-runScore))}</span>`;
   }
-  const lvlTxt = n => `${n} ${t('lvlShort')}`;
+  const lvlTxt = (n,ms) => `${n} ${t('lvlShort')}${fmtTime(ms)?` · ${fmtTime(ms)}`:''}`;
   // Quand le record tombe, la colonne de droite garde l'ANCIEN record :
   // sinon on comparerait le score a lui-meme et la comparaison ne dirait rien.
   return `
     <span class="col now">
       <span class="lab">${t('thisRun')}</span>
       <span class="val">🪙 ${fmt(runScore)}</span>
-      <span class="sub">${lvlTxt(runLevels)}</span>
+      <span class="sub">${lvlTxt(runLevels, runMs)}</span>
     </span>
     <span class="vs">VS</span>
     <span class="col ${beaten?'beaten':'best'}">
       <span class="lab">${beaten && hasBest ? t('oldBest') : t('yourBest')}</span>
       <span class="val">${hasBest ? '🪙 '+fmt(bestScore) : '—'}</span>
-      <span class="sub">${hasBest ? lvlTxt(bestLvls) : ''}</span>
+      <span class="sub">${hasBest ? lvlTxt(bestLvls, bestMs) : ''}</span>
     </span>
     ${delta}`;
 }
