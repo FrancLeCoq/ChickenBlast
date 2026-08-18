@@ -40,16 +40,45 @@ Pas de rotation, pas de chrono qui presse : le seul ennemi, c'est la grille qui 
 - Outil : **−200 $FRANC** (max **2 par niveau**)
   - 🔨 **Marteau** — casse un bloc déjà posé
   - 🔄 **Nouveaux blocs** — remplace les trois blocs en attente
+- Le **TOP 3** est classé selon les $FRANC gagnés sur une partie
+
 > 💡 Les $FRANC du jeu sont **virtuels** (score interne) et n'ont aucune valeur monétaire.
+
+### 🏁 Fin d'une partie Aventure
+
+L'écran de fin compare **cette partie** à **ton record**, côte à côte, avec l'écart :
+
+```
+  CETTE PARTIE          ANCIEN RECORD
+   🪙 2 500       VS       🪙 2 000
+     3 niv.                  3 niv.
+        ⬆ +500 $FRANC de mieux !
+```
+
+Si le record tombe, la mention **NOUVEAU RECORD** s'affiche et un bouton *Voir le classement* apparaît pour aller regarder où tu te situes.
 
 ### 🏅 Classement mondial
 
-Le TOP 3 du mode Aventure est **partagé entre tous les joueurs** (Supabase, table `chickenblast_scores`).
+Le TOP 3 du mode Aventure est **partagé entre tous les joueurs** (Supabase, table `chickenblast_scores`), accessible par le bouton **CLASSEMENT AVENTURE** du menu.
 
 - **Un joueur = une ligne** : seul son **meilleur** run est conservé. Un nouveau run n'écrase le précédent que s'il est **strictement supérieur**.
-- Le joueur voit le **podium** et, s'il n'y est pas, **sa propre ligne avec son rang** (`📍 Toi · #12`) juste en dessous. S'il est sur le podium, sa ligne y est simplement surlignée.
+- Le joueur voit le **podium**, trois petits points, puis **sa propre ligne avec son rang** (`📍 Toi · #5`). S'il est sur le podium, sa ligne y est simplement surlignée au lieu d'être répétée.
 - Le classement est **lisible sans Telegram** (sur GitHub Pages) — simplement sans ligne « Toi », faute d'identité.
 - Hors Telegram ou réseau coupé, le jeu retombe sur les scores stockés en local et l'affiche clairement.
+
+### 📉 Budget d'appels Supabase
+
+Le record personnel vit en `localStorage` et c'est lui qui décide s'il faut appeler le serveur. Une partie ordinaire ne coûte **rien** :
+
+| Moment | Appels |
+|--------|:------:|
+| Démarrage de l'application | **0** |
+| Ouverture du sous-menu Aventure | **0** (record perso lu en local) |
+| Fin de partie sans record | **0** |
+| Fin de partie **avec** record | **1** (écriture) |
+| Ouverture du classement mondial | **1** (lecture) |
+
+Le serveur reste l'autorité : il ne garde que le meilleur score, et chaque lecture resynchronise le record local — un `localStorage` vidé ou un autre appareil ne peut donc pas écraser un meilleur score par erreur.
 
 L'écriture passe par l'Edge Function `chickenblast-scores`, qui **vérifie la signature HMAC-SHA256 des `initData` Telegram** avec `BOT_TOKEN` : sans signature valide, aucun score n'est enregistré. Les scores hors bornes et les pseudos contenant du markup sont également rejetés.
 
