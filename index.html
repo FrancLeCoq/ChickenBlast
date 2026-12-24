@@ -432,7 +432,7 @@ body.mode-free .pad-tools{grid-template-columns:1fr}
   <div class="card hidden" id="screenFree">
     <button class="back-btn" id="backFree" onclick="show('screenMenu')">Retour</button>
     <div class="sec-title" id="freeTitle">JEU LIBRE</div>
-    <div class="sec-sub" id="freeSub">Choisis ta difficulte</div>
+    <div class="sec-sub" id="freeSub">Choisis ta difficulté</div>
     <div id="levelList"></div>
   </div>
 
@@ -533,23 +533,23 @@ const I18N = {
     tagline:'LE COQ FRANCIS', comp:'AVENTURE', free:'JEU LIBRE', wallet:'CONNECT WALLET',
     compTitle:'AVENTURE', compSub:'Explose les lignes, enchaine les niveaux et gagne des $FRANC virtuels !',
     resume:'REPRENDRE', neww:'NOUVELLE PARTIE', best:'🏅 TOP 3 SCORES',
-    freeTitle:'JEU LIBRE', freeSub:'Choisis ta difficulte',
+    freeTitle:'JEU LIBRE', freeSub:'Choisis ta difficulté',
     hammer:'Marteau', shuffle:'Nouveaux blocs', restart:'Recommencer', menu:'Menu', retour:'Retour',
     lives:'VIES', franc:'$FRANC', time:'TEMPS', score:'SCORE', lines:'LIGNES', levelWord:'niveau', levelWordP:'niveaux',
     noScores:'Aucun score pour le moment.\nJoue pour entrer dans le TOP 3 !',
     lvl:['Facile','Normal','Difficile','Expert'],
-    lockedTitle:'RESERVE AUX HOLDERS',
-    lockedComp:'Le mode <b>Aventure</b> est reserve aux detenteurs de <b>$FRANC</b>.<br>Connecte ton wallet pour debloquer !',
-    lockedLvl:'Ce niveau est reserve aux detenteurs de <b>$FRANC</b>.<br>Connecte ton wallet pour le debloquer !',
+    lockedTitle:'RÉSERVÉ AUX HOLDERS',
+    lockedComp:'Le mode <b>Aventure</b> est réservé aux détenteurs de <b>$FRANC</b>.<br>Connecte ton wallet pour débloquer !',
+    lockedLvl:'Ce niveau est réservé aux détenteurs de <b>$FRANC</b>.<br>Connecte ton wallet pour le débloquer !',
     btnConnect:'👛 Connecter le wallet', btnClose:'Fermer',
     bravo:'BRAVO !', winText:'Cocorico ! Objectif atteint !',
-    loseTitle:'BLOQUE !', loseTextU:'Plus aucun bloc ne rentre ! Francis est triste...',
+    loseTitle:'BLOQUÉ !', loseTextU:'Plus aucun bloc ne rentre ! Francis est triste...',
     gameOver:'GAME OVER', gameOverText:'Plus de vies ! Mais quel parcours, champion !',
-    nextLvl:'Niveau suivant debloque !', allDone:'Tu as termine tous les niveaux ! Legende !',
+    nextLvl:'Niveau suivant débloqué !', allDone:'Tu as terminé tous les niveaux ! Légende !',
     replay:'Rejouer', nextLevel:'Niveau suivant', backMenu:'Retour au menu', toMenu:'Menu',
-    freeOver:'Partie terminee !', newBest:'🏆 Nouveau record perso !',
+    freeOver:'Partie terminée !', newBest:'🏆 Nouveau record perso !',
     yourScore:'Ton score :', bestScore:'Record :',
-    hammerArmed:'🔨 Touche un bloc a casser', hammerDone:'🔨 Bloc casse (-200 $FRANC)',
+    hammerArmed:'🔨 Touche un bloc à casser', hammerDone:'🔨 Bloc cassé (-200 $FRANC)',
     shuffleDone:'🔄 Nouveaux blocs (-200 $FRANC)',
     noFranc:'❌ Pas assez de $FRANC', maxTools:'❌ Limite de 2 outils atteinte',
     noRoom:'⚠️ Ce bloc ne rentre pas ici',
@@ -557,24 +557,24 @@ const I18N = {
     freeGoal:'Score %S · record %B',
     blocks:['petits blocs','blocs moyens','gros blocs'],
     bestLine:'🏅 Meilleur score : %S',
-    walletFranc:'✅ <b>$FRANC detecte !</b>', walletNo:'⚠️ Wallet connecte — aucun $FRANC',
-    walletNone:'👛 Wallet non connecte',
-    wConnected:'✅ Connecte', wNoFranc:'⚠️ Connecte — aucun $FRANC', wNotConnected:'Non connecte',
-    newScore:'🎉 Nouveau record ! $FRANC sauvegarde',
+    walletFranc:'✅ <b>$FRANC détecté !</b>', walletNo:'⚠️ Wallet connecté — aucun $FRANC',
+    walletNone:'👛 Wallet non connecté',
+    wConnected:'✅ Connecté', wNoFranc:'⚠️ Connecté — aucun $FRANC', wNotConnected:'Non connecté',
+    newScore:'🎉 Score enregistré',
     boardBtn:'CLASSEMENT AVENTURE', boardTitle:'CLASSEMENT MONDIAL',
     boardSub:'Le TOP 3 de tous les joueurs, et ta position',
     myBest:'Ton record : <b>%S</b> $FRANC · %L niveau%P',
-    noBest:'Aucune partie terminee. Lance-toi !',
+    noBest:'Aucune partie terminée. Lance-toi !',
     thisRun:'CETTE PARTIE', yourBest:'TON RECORD', oldBest:'ANCIEN RECORD', lvlShort:'niv.',
     newRecordTitle:'NOUVEAU RECORD !', beatenBy:'⬆ +%S $FRANC de mieux !',
     missedBy:'Il te manque %S $FRANC pour battre ton record',
-    beatenByTime:'⏱ Meme score, mais plus vite !',
-    firstRun:'Premiere partie : c\'est ton record de depart !',
+    beatenByTime:'⏱ Même score, mais plus vite !',
+    firstRun:'Première partie : c\'est ton record de départ !',
     seeBoard:'🏅 Voir le classement', savingScore:'Enregistrement…',
     you:'Toi', loadingBoard:'Chargement du classement…',
     offlineBoard:'⚠️ Classement local (hors ligne)',
     localBoard:'⚠️ Scores locaux — ouvre le jeu dans Telegram pour le classement mondial',
-    keptBest:'Ton meilleur score est conserve',
+    keptBest:'Ton meilleur score est conservé',
     legend:'Glisse un bloc sur la grille · remplis une <b>ligne</b> ou une <b>colonne</b> pour l\'exploser !',
     rulesFree:'grille %N · %B · sans fin'
   },
@@ -609,7 +609,7 @@ const I18N = {
     walletFranc:'✅ <b>$FRANC detected!</b>', walletNo:'⚠️ Wallet connected — no $FRANC',
     walletNone:'👛 Wallet not connected',
     wConnected:'✅ Connected', wNoFranc:'⚠️ Connected — no $FRANC', wNotConnected:'Not connected',
-    newScore:'🎉 New record! $FRANC saved',
+    newScore:'🎉 Score saved',
     boardBtn:'ADVENTURE RANKING', boardTitle:'WORLD RANKING',
     boardSub:'The TOP 3 across all players, and where you stand',
     myBest:'Your record: <b>%S</b> $FRANC · %L level%P',
@@ -773,7 +773,7 @@ function freshGame(mode, levelIndex){
 let timerInt=null;
 /* Duree totale du run : niveaux deja termines + niveau en cours.
    Sert a departager les ex aequo au classement. */
-function runElapsed(g){ return (g.runMs||0) + Math.max(0, Date.now()-g.startTime); }
+function runElapsed(g){ return (g.runMs||0) + (g.elapsed||0); }
 /* m:ss — le format lisible d'une duree de partie */
 function fmtTime(ms){
   if(ms==null) return null;
@@ -918,7 +918,7 @@ function renderMyBest(){
   box.className='my-best';
   box.innerHTML=t('myBest').replace('%S',fmt(b.score))
                            .replace('%L',b.levels)
-                           .replace('%P',b.levels>1?'x':'');
+                           .replace('%P',b.levels>1?(lang==='fr'?'x':'s'):'');
 }
 
 /* Le SEUL ecran qui declenche une lecture du classement, a son ouverture. */
@@ -932,8 +932,11 @@ function resumeCompetition(){
   if(!saved){newCompetition();return;}
   G=saved; G.startTime=Date.now()-(G.elapsed||0); G.busy=false; G.hammerArmed=false; G.selected=null;
   startGame();
+  // level already finished before the app was closed: reward / life already settled
+  if(G.phase==='won' || G.linesCleared>=G.goal){ G.phase='won'; showCompWin(); }
+  else if(G.phase==='lost' || !anyMoveLeft()){ G.phase='lost'; showCompRetry(); }
 }
-function loadCompSave(){ try{const s=localStorage.getItem('flccb_compSave'); return s?JSON.parse(s):null;}catch(e){return null;} }
+function loadCompSave(){ try{const s=JSON.parse(localStorage.getItem('flccb_compSave')||'null'); return s&&s.lives>0?s:null;}catch(e){return null;} }
 function saveComp(){ if(!G||G.mode!=='comp')return; localStorage.setItem('flccb_compSave',JSON.stringify(G)); }
 function clearCompSave(){localStorage.removeItem('flccb_compSave');}
 function persist(){ if(G&&G.mode==='comp'){ G.elapsed=Date.now()-G.startTime; saveComp(); } }
@@ -1396,7 +1399,7 @@ function chargeTool(){
   return true;
 }
 function armHammer(){
-  if(!G||G.mode!=='comp'||G.busy) return;
+  if(!G||G.mode!=='comp'||G.busy||G.phase) return;
   if(G.hammerArmed){ disarmHammer(); return; }
   if(G.toolsUsed>=MAX_TOOLS){ toast(t('maxTools')); return; }
   if(getFranc()<TOOL_COST){ toast(t('noFranc')); return; }
@@ -1427,7 +1430,7 @@ function hammerCell(r,c){
   else { persist(); if(!anyMoveLeft()) onLose(); }
 }
 function buyShuffle(){
-  if(!G||G.mode!=='comp'||G.busy) return;
+  if(!G||G.mode!=='comp'||G.busy||G.phase) return;
   if(G.hammerArmed) disarmHammer();
   if(!chargeTool()) return;
   G.tray=dealTray(G.grid, G.n, G.tier);
@@ -1457,45 +1460,61 @@ function tick(){
 /* =====================================================================
    WIN / LOSE
    ===================================================================== */
-function onWin(){
-  stopTimer(); G.elapsed=Date.now()-G.startTime;
-  addFranc(LEVEL_REWARD); G.francEarned=(G.francEarned||0)+LEVEL_REWARD;
+/* 'won' | 'lost' once a level is over: the reward or the life is settled and saved
+   right away, so closing and resuming only shows the choice again. */
+function showCompWin(){
+  stopTimer();
   const hasNext=G.levelIndex < LEVELS.length-1;
-  setMiniCoq(IMG.coq_coeur, 30000); persist();
+  setMiniCoq(IMG.coq_coeur, 30000);
   showModal({
     img:IMG.coq_coeur, cls:'win', title:t('bravo'),
     score:`+${LEVEL_REWARD} $FRANC`,
     text: hasNext ? t('nextLvl') : t('allDone'),
     btn1: hasNext ? t('nextLevel') : t('backMenu'),
     btn2: t('toMenu'),
-    action1: hasNext ? ()=>{ G=advanceComp(G); closeModal(); startGame(); } : ()=>finishCompetition(),
+    action1: hasNext ? ()=>{ G=advanceComp(G); closeModal(); startGame(); persist(); } : ()=>finishCompetition(),
     action2: ()=>finishCompetition()
   });
+}
+function showCompRetry(){
+  stopTimer();
+  setMiniCoq(IMG.coq_triste, 30000);
+  showModal({
+    img:IMG.coq_triste, cls:'lose', title:t('loseTitle'),
+    score:`🎯 ${fmt(G.score)}`,
+    text:t('loseTextU'),
+    btn1:t('replay'), btn2:t('toMenu'),
+    action1:()=>{ const lvl=G.levelIndex, lives=G.lives, fe=G.francEarned, sc=G.score, rm=runElapsed(G);
+      G=freshGame('comp',lvl); G.lives=lives; G.francEarned=fe; G.score=sc; G.runMs=rm;
+      closeModal(); startGame(); persist(); },
+    action2:()=>finishCompetition()
+  });
+}
+function onWin(){
+  if(G.phase) return;
+  G.phase='won';
+  stopTimer(); G.elapsed=Date.now()-G.startTime;
+  addFranc(LEVEL_REWARD); G.francEarned=(G.francEarned||0)+LEVEL_REWARD;
+  persist(); renderHUD();
+  showCompWin();
 }
 function advanceComp(prev){
   const ng=freshGame('comp', prev.levelIndex+1);
   ng.lives=prev.lives; ng.francEarned=prev.francEarned; ng.score=prev.score;
-  ng.runMs=runElapsed(prev);          // le chrono du run continue
+  ng.runMs=runElapsed(prev);   // le chrono du run continue, sans le temps passe sur le message
   return ng;
 }
 
 function onLose(){
-  stopTimer();
+  if(G.phase) return;
+  G.phase='lost';
+  stopTimer(); G.elapsed=Date.now()-G.startTime;
   if(G.mode==='comp'){
     G.lives--; flashLifeLost();
     if(G.lives>0){
       // retry the same level on a fresh board
-      persist();
-      showModal({
-        img:IMG.coq_triste, cls:'lose', title:t('loseTitle'),
-        score:`🎯 ${fmt(G.score)}`,
-        text:t('loseTextU'),
-        btn1:t('replay'), btn2:t('toMenu'),
-        action1:()=>{ const lvl=G.levelIndex, lives=G.lives, fe=G.francEarned, sc=G.score, rm=runElapsed(G);
-          G=freshGame('comp',lvl); G.lives=lives; G.francEarned=fe; G.score=sc; G.runMs=rm;
-          closeModal(); startGame(); },
-        action2:()=>finishCompetition()
-      });
+      persist(); renderHUD();
+      showCompRetry();
     } else {
       onGameOver();
     }
@@ -1561,7 +1580,7 @@ function endAdventureRun(francRun, levelsCleared, runMs, kind){
 function finishCompetition(){
   clearCompSave();
   closeModal();
-  endAdventureRun((G.francEarned||0), G.levelIndex + 1, runElapsed(G), 'quit');
+  endAdventureRun((G.francEarned||0), Math.max(1, G.levelIndex + (G.phase==='won'?1:0)), runElapsed(G), 'quit');
 }
 
 /* =====================================================================
@@ -1657,6 +1676,7 @@ function showLockModal(kind){
    QUIT
    ===================================================================== */
 function quitGame(){
+  if(G && G.busy) return;      // laisse finir l'explosion en cours (0,24 s)
   if(G && G.mode==='comp'){ persist(); show('screenMenu'); }
   else { renderLevelList(); show('screenFree'); }
 }
