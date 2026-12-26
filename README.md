@@ -9,37 +9,60 @@ Jeu de **puzzle type Block Blast** aux couleurs de **Le Coq Francis**, jouable d
 
 ## 🎮 Le jeu en bref
 
-Trois blocs t'attendent en bas de l'écran. **Glisse-les sur la grille** (ou tape le bloc puis la case visée). Dès qu'une **ligne** ou une **colonne** est complètement remplie, elle **explose** et libère la place.
+Trois blocs t'attendent en bas de l'écran. **Glisse-les sur la grille 8×8** (ou touche le bloc puis la case visée) : ils s'aimantent à la place libre la plus proche. Dès qu'une **ligne** ou une **colonne** est pleine, elle **explose**. Pas de rotation. Quand plus aucun bloc ne rentre, c'est perdu.
 
-Pas de rotation, pas de chrono qui presse : le seul ennemi, c'est la grille qui se remplit. Quand plus aucun des trois blocs ne rentre, la partie s'arrête.
+### 🐓 Francis vit la partie
 
-### Deux modes
+Son portrait, en haut à droite, réagit à chaque coup :
 
-- **🎯 Jeu Libre** — Choisis ta difficulté et joue sans fin, ton record perso est mémorisé par niveau. Les 2 premiers niveaux sont ouverts à tous ; les 2 niveaux supérieurs sont **réservés aux holders $FRANC**.
-- **🏆 Aventure** — **Réservé aux holders $FRANC**. Enchaîne les niveaux avec 3 vies, remplis les objectifs de lignes, gagne des **$FRANC virtuels** et grimpe dans le TOP 3.
+| Humeur | Quand |
+|--------|-------|
+| 😎 Serein | La grille respire |
+| 😍 Euphorique | Une ligne explose (plus fort sur un multiple ou un combo) |
+| 😱 Larme à l'œil | Ça sent le roussi, la place manque |
+| 😭 En pleurs | La défaite approche : il se noie dans ses larmes, et l'eau qui monte est une vraie jauge de danger |
 
-### Difficultés
+Les seuils sont calés sur 900 parties simulées : il pleure dans environ 8 cas sur 10 juste avant la défaite, et reste serein les trois quarts du temps.
 
-| Niveau | Grille | Blocs | Objectif (Aventure) | Accès |
-|--------|:------:|-------|:-------------------:|-------|
-| ⭐ Facile | 8×8 | petits blocs | 6 lignes | Tous |
-| ⭐⭐ Normal | 8×8 | + blocs moyens (tétrominos) | 10 lignes | Tous |
-| ⭐⭐⭐ Difficile | 8×8 | + gros blocs (barres de 5, carré 3×3) | 14 lignes | 🔒 Holders |
-| ⭐⭐⭐⭐ Expert | 9×9 | + gros blocs | 18 lignes | 🔒 Holders |
+### 🎯 Jeu Libre
+
+Sans fin, avec un record par difficulté. Les blocs grossissent au fil de la partie. La partie est **sauvegardée** : on peut fermer et reprendre plus tard.
+
+| Difficulté | Blocs | Accès |
+|------------|-------|-------|
+| ⭐ Facile | petits | Tous |
+| ⭐⭐ Normal | moyens | Tous |
+| ⭐⭐⭐ Difficile | gros | 🔒 Holders |
+| ⭐⭐⭐⭐ Expert | énormes | 🔒 Holders |
+
+### 🏆 Aventure (réservée aux holders $FRANC)
+
+**12 niveaux, 4 mondes, 3 vies**, du poulailler jusqu'à la Lune. Trois sortes d'objectifs :
+
+| Monde | Niveaux | Objectifs |
+|-------|---------|-----------|
+| 🐔 Le Poulailler | 1 à 3 | 6 lignes · 8 œufs d'or · 400 points |
+| 🏡 Le Village | 4 à 6 | 10 lignes · 12 œufs d'or · 700 points |
+| 🗼 Paris | 7 à 9 | 14 lignes · 14 œufs d'or · 1 000 points |
+| 🌙 La Lune | 10 à 12 | 18 lignes · 1 300 points · 24 œufs d'or |
+
+Un **œuf d'or** se ramasse en faisant exploser la ligne ou la colonne où il est caché.
 
 ### Score
 
 - **+1 point** par case posée
-- **Ligne explosée :** `10 × L² × combo` — où `L` est le nombre de lignes/colonnes sautées d'un coup et `combo` le nombre de poses consécutives ayant explosé quelque chose (plafonné à **×5**)
-- Faire sauter une ligne **et** une colonne du même coup rapporte donc bien plus que deux poses séparées
+- **Lignes explosées :** `10 × L² × combo`, où `L` est le nombre de lignes et colonnes sautées d'un coup
+- **Combo** (jusqu'à ×5) : il monte à chaque explosion et survit à **2 poses** sans explosion ; la 3ᵉ le fait retomber
+- **Grille entièrement vidée :** +300
 
 ### Système de points $FRANC (mode Aventure)
 
 - Banque de départ : **200 $FRANC** (une seule fois, jamais négative)
-- Niveau terminé : **+600 $FRANC**
+- Niveau terminé : **+600 $FRANC**, soit **7 200** au maximum sur un parcours complet
 - Outil : **−200 $FRANC** (max **2 par niveau**)
-  - 🔨 **Marteau** — casse un bloc déjà posé
-  - 🔄 **Nouveaux blocs** — remplace les trois blocs en attente
+  - 🔨 **Marteau** : casse une zone de 3×3
+  - 🔄 **Nouveaux blocs** : remplace les trois blocs en attente
+- **Seconde chance** : si plus rien ne rentre mais qu'un outil est encore payable, le jeu le propose avant de retirer une vie
 - Le **TOP 3** est classé selon les $FRANC gagnés sur une partie
 
 > 💡 Les $FRANC du jeu sont **virtuels** (score interne) et n'ont aucune valeur monétaire.
@@ -95,7 +118,12 @@ Français 🇫🇷 / Anglais 🇬🇧 — bascule via les drapeaux, préférence
 
 ## 🔧 Technique
 
-Un seul fichier, `index.html` : aucune dépendance, aucun build. Les visuels de Francis sont embarqués en base64 pour que le jeu fonctionne hors ligne et dans la WebView Telegram.
+Un seul fichier, `index.html` : aucun build, aucune dépendance hormis le script Telegram. Visuels, polices (Bangers et Fredoka One, licence OFL) et sons (synthétisés) sont embarqués.
+
+- La grille, les blocs et les effets sont dessinés sur un **canvas** qui s'arrête dès que plus rien ne bouge, pour ménager la batterie.
+- Les règles (`MOTEUR` dans le code) sont séparées de l'affichage, donc simulables : la difficulté a été équilibrée avec un robot joueur.
+- Le chrono, qui départage les ex aequo, ne compte que le temps réellement joué.
+- La version précédente du jeu est conservée sur la branche `sauvegarde/v1-2026-12-26`.
 
 Le déblocage holder réutilise le même backend que les autres jeux Francis (`/check-franc` sur Supabase) et le même écran de connexion wallet — un wallet connecté sur un jeu débloque tous les autres.
 
