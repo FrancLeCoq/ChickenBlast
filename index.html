@@ -20,8 +20,9 @@
   --txt:#fff; --muted:#c9aaee;
   --panel:rgba(15,7,40,.74); --line:rgba(190,140,255,.24);
   --title:'Bangers',cursive; --body:'Fredoka One',cursive;
-  --vh:var(--tg-viewport-stable-height,100dvh);
+  --vh:var(--tg-viewport-stable-height,100vh);
 }
+@supports (height:100dvh){:root{--vh:var(--tg-viewport-stable-height,100dvh)}}
 html,body{height:100%; overscroll-behavior:none}
 body{
   background:var(--bg1); font-family:var(--body); color:var(--txt);
@@ -300,6 +301,10 @@ body.mode-free .pad-tools{grid-template-columns:1fr}
   .tool-btn{height:38px}.francis{transform:scale(.88); transform-origin:100% 0}
   .legend{display:none}
 }
+@media (max-height:480px) and (orientation:landscape){
+  body.playing .app{max-width:640px}
+  .francis{right:max(10px,calc(50vw - 310px))}
+}
 @media (max-width:365px){.hud .chip{padding:0 7px; font-size:12px}.hud .score{font-size:26px}#backGame{display:none}.g-btn{padding:0 10px}}
 @media (max-width:335px){.hud .score{font-size:22px}.tool-btn{font-size:12px; gap:5px}}
 @media (prefers-reduced-motion:reduce){
@@ -483,7 +488,7 @@ const LOCK_CLOSED = '<svg width="20" height="22" viewBox="0 0 30 34" xmlns="http
 const I18N = {
   fr:{
     tagline:'LE COQ FRANCIS', comp:'AVENTURE', free:'JEU LIBRE', wallet:'CONNECT WALLET',
-    compTitle:'AVENTURE', compSub:'12 niveaux, 4 mondes, 3 vies. Du poulailler jusqu\'à la Lune !',
+    compTitle:'AVENTURE', compSub:'3 vies pour aller du poulailler à la Lune... et au-delà !',
     resume:'REPRENDRE', neww:'NOUVELLE PARTIE', best:'🏅 TOP 3 SCORES',
     freeTitle:'JEU LIBRE', freeSub:'Choisis ta difficulté',
     hammer:'Marteau', shuffle:'Nouveaux blocs', restart:'Recommencer', menu:'Menu', retour:'Retour',
@@ -497,7 +502,7 @@ const I18N = {
     bravo:'BRAVO !', winText:'Cocorico ! Objectif atteint !',
     loseTitle:'BLOQUÉ !', loseTextU:'Plus aucun bloc ne rentre ! Francis est triste...',
     gameOver:'GAME OVER', gameOverText:'Plus de vies. Reviens vite prendre ta revanche !',
-    nextLvl:'Niveau suivant débloqué !', allDone:'Les 12 niveaux sont bouclés. Francis a marché sur la Lune !',
+    nextLvl:'Niveau suivant débloqué !', allDone:'Francis a marché sur la Lune ! Jusqu\'où <nobr>ira-t-il ?</nobr>', beyond:'L\'Espace',
     replay:'Rejouer', nextLevel:'Niveau suivant', backMenu:'Retour au menu', toMenu:'Menu',
     freeOver:'Partie terminée !', newBest:'🏆 Nouveau record perso !',
     yourScore:'Ton score :', bestScore:'Record :',
@@ -544,7 +549,7 @@ const I18N = {
   },
   en:{
     tagline:'LE COQ FRANCIS', comp:'ADVENTURE', free:'FREE PLAY', wallet:'CONNECT WALLET',
-    compTitle:'ADVENTURE', compSub:'12 levels, 4 worlds, 3 lives. From the coop to the Moon!',
+    compTitle:'ADVENTURE', compSub:'3 lives to go from the coop to the Moon... and beyond!',
     resume:'RESUME', neww:'NEW GAME', best:'🏅 TOP 3 SCORES',
     freeTitle:'FREE PLAY', freeSub:'Choose your difficulty',
     hammer:'Hammer', shuffle:'New blocks', restart:'Restart', menu:'Menu', retour:'Back',
@@ -558,7 +563,7 @@ const I18N = {
     bravo:'BRAVO!', winText:'Cock-a-doodle-doo! Goal reached!',
     loseTitle:'STUCK!', loseTextU:'No block fits any more! Francis is sad...',
     gameOver:'GAME OVER', gameOverText:'Out of lives. Come back for your revenge!',
-    nextLvl:'Next level unlocked!', allDone:'All 12 levels done. Francis walked on the Moon!',
+    nextLvl:'Next level unlocked!', allDone:'Francis walked on the Moon! How far can he go?', beyond:'Outer Space',
     replay:'Replay', nextLevel:'Next level', backMenu:'Back to menu', toMenu:'Menu',
     freeOver:'Game over!', newBest:'🏆 New personal best!',
     yourScore:'Your score:', bestScore:'Best:',
@@ -766,10 +771,10 @@ function danger(grid, n, tray){
 
 /* ---------- Jeu libre : 4 difficultes, sans fin ---------- */
 const LEVELS = [
-  {n:8, holderOnly:false, stars:'⭐',             cfg:{w:[8,2,0],   w2:[4,5,1],  ramp:260, fair:1,  fair2:.8}},
-  {n:8, holderOnly:false, stars:'⭐⭐',           cfg:{w:[5,5,.5],  w2:[3,5,2],  ramp:180, fair:1,  fair2:.7}},
-  {n:8, holderOnly:true,  stars:'⭐⭐⭐',         cfg:{w:[4,4,2],   w2:[2,4,4],  ramp:130, fair:1,  fair2:.5}},
-  {n:8, holderOnly:true,  stars:'⭐⭐⭐⭐',       cfg:{w:[2,4,4],   w2:[1,4,5],  ramp:80,  fair:.7, fair2:.3}},
+  {n:8, holderOnly:false, stars:'⭐',             cfg:{w:[8,2,0],   w2:[4,5,1],  ramp:260, fair:1,  fair2:.9}},
+  {n:8, holderOnly:false, stars:'⭐⭐',           cfg:{w:[5,5,.5],  w2:[3,5,2.2],ramp:180, fair:1,  fair2:.85}},
+  {n:8, holderOnly:true,  stars:'⭐⭐⭐',         cfg:{w:[4,4,2.4], w2:[2,4,5],  ramp:120, fair:1,  fair2:.8}},
+  {n:8, holderOnly:true,  stars:'⭐⭐⭐⭐',       cfg:{w:[1.4,4,5], w2:[1,3,7],  ramp:80,  fair:.95,fair2:.7}},
 ];
 /* ---------- Aventure : 12 niveaux, 4 mondes ----------
    # = bloc deja pose, o = bloc qui cache un oeuf d'or */
@@ -782,19 +787,29 @@ const P={
   lune:   ['...oo#..','..#o....','.#o.....','.oo.....','.##.....','.#oo....','..##....','...oo#..'],
 };
 const ADVENTURE = [
-  {world:0, type:'lines', goal:6,    cfg:{w:[8,2,0],  fair:1}},
-  {world:0, type:'eggs',  goal:8,    cfg:{w:[8,2,0],  fair:1}, start:P.oeuf},
-  {world:0, type:'score', goal:400,  cfg:{w:[7,3,0],  fair:1}},
-  {world:1, type:'lines', goal:10,   cfg:{w:[7,3,0],  fair:1}, start:P.haies},
-  {world:1, type:'eggs',  goal:12,   cfg:{w:[7,3,0],  fair:1}, start:P.maison},
-  {world:1, type:'score', goal:700,  cfg:{w:[6,4,.4], fair:1}},
-  {world:2, type:'lines', goal:14,   cfg:{w:[6,4,.6], fair:1}},
-  {world:2, type:'eggs',  goal:14,   cfg:{w:[7,3,.3], fair:1}, start:P.eiffel},
-  {world:2, type:'score', goal:1000, cfg:{w:[6,4,.7], fair:1}},
-  {world:3, type:'lines', goal:18,   cfg:{w:[6,4,.6], fair:1}, start:P.fusee},
-  {world:3, type:'score', goal:1300, cfg:{w:[6,4,.8], fair:1}},
-  {world:3, type:'eggs',  goal:24,   cfg:{w:[6,4,.6], fair:1}, start:P.lune},
+  {world:0, type:'lines', goal:6,    cfg:{w:[8,2,0],   fair:1}},
+  {world:0, type:'eggs',  goal:8,    cfg:{w:[7,3,0],   fair:1}, start:P.oeuf},
+  {world:0, type:'score', goal:400,  cfg:{w:[6,4,.3],  fair:1}},
+  {world:1, type:'lines', goal:10,   cfg:{w:[5,5,.6],  fair:1}, start:P.haies},
+  {world:1, type:'eggs',  goal:14,   cfg:{w:[5,5,.8],  fair:1}, start:P.maison},
+  {world:1, type:'score', goal:700,  cfg:{w:[5,5,1.2], fair:1}},
+  {world:2, type:'lines', goal:14,   cfg:{w:[4,5,1.8], fair:1}},
+  {world:2, type:'eggs',  goal:16,   cfg:{w:[4,5,1.6], fair:1}, start:P.eiffel},
+  {world:2, type:'score', goal:1000, cfg:{w:[4,5,1.8], fair:1}},
+  {world:3, type:'lines', goal:18,   cfg:{w:[4,5,2],   fair:1}, start:P.fusee},
+  {world:3, type:'eggs',  goal:24,   cfg:{w:[3,5,2.4], fair:1}, start:P.lune},
+  {world:3, type:'score', goal:1400, cfg:{w:[4,5,2],   fair:1}},
 ];
+/* Au-dela de la Lune : l'aventure continue, toujours plus dure, jusqu'a la
+   derniere vie. Sans cela tous les bons joueurs plafonneraient au meme total. */
+const ADV_MAX=50;                       // limite acceptee par le classement
+function advLevel(i){
+  if(!Number.isInteger(i) || i<0 || i>=ADV_MAX) return null;
+  if(i<ADVENTURE.length) return ADVENTURE[i];
+  const k=i-ADVENTURE.length, type=['lines','eggs','score'][k%3], h=Math.min(1,k/12);
+  return {world:3, type, goal:{lines:18+k, eggs:24+k, score:1200+60*k}[type],
+    cfg:{w:[3-2*h,5,2.5+4*h], fair:1-.35*h}, start:type==='eggs' ? Object.values(P)[(k/3|0)%6] : undefined};
+}
 const EGG_RATE=.34;          // chance qu'un bloc en main porte un oeuf
 const COMBO_GRACE=3;         // poses sans explosion avant que le combo retombe
 const COMBO_MAX=5;
@@ -854,6 +869,9 @@ let drag=null, hammerAt=null, playable=[true,true,true], hint=null;
 function rr(c,x,y,w,h,r){ c.beginPath(); c.roundRect ? c.roundRect(x,y,w,h,r) : c.rect(x,y,w,h); }
 function layer(w,h){ const c=document.createElement('canvas'); c.width=Math.ceil(w); c.height=Math.ceil(h); return c; }
 
+/* Tout ce qui coute cher (ombres, halos, textes) est peint une fois puis recopie. */
+function sprite(name,w,h,paint){ const key=name+'_'+w+'_'+h; let s=sprites.get(key); if(!s){ s=layer(w,h); paint(s.getContext('2d')); sprites.set(key,s); } return s; }
+
 /* Un bloc emaille : tranche sombre, corps en degrade, reflet en haut. */
 function blockSprite(color, px){
   const key=color+'_'+px; let s=sprites.get(key); if(s) return s;
@@ -901,7 +919,7 @@ function drawBlock(x,y,size,color,o={}){
   if(o.sx) cx.scale(o.sx,o.sy); if(sc!==1) cx.scale(sc,sc);
   cx.drawImage(blockSprite(color,px),-size/2,-size/2,size,size);
   if(o.egg) cx.drawImage(eggSprite(px),-size/2,-size/2,size,size);
-  if(o.white){ cx.globalAlpha*=o.white; cx.fillStyle='#fff'; rr(cx,-size*.47,-size*.47,size*.94,size*.94,size*.23); cx.fill(); }
+  if(o.white){ cx.globalAlpha*=o.white; cx.drawImage(sprite('white',px,px,(c)=>{ c.fillStyle='#fff'; rr(c,px*.03,px*.03,px*.94,px*.94,px*.23); c.fill(); }),-size/2,-size/2,size,size); }
   cx.restore();
 }
 
@@ -909,12 +927,14 @@ function drawBlock(x,y,size,color,o={}){
 function layoutStage(){
   if(!G || $('screenGame').classList.contains('hidden')) return;
   const box=$('play').getBoundingClientRect(); if(box.width<50||box.height<80) return;
-  V.dpr=Math.min(window.devicePixelRatio||1,2.5); V.w=window.innerWidth; V.h=window.innerHeight;
+  V.dpr=Math.min(window.devicePixelRatio||1,lite?1.35:2); V.w=window.innerWidth; V.h=window.innerHeight;
   stage.width=Math.round(V.w*V.dpr); stage.height=Math.round(V.h*V.dpr);
   stage.style.width=V.w+'px'; stage.style.height=V.h+'px';
   const gap=10, head=13;                    // head : la place de l'etiquette COMBO
   const room=box.height-head; V.th=clamp(room*.25,70,132);
-  V.size=Math.floor(Math.min(box.width,room-V.th-gap,470));
+  // telephone couche : les blocs en attente passent a droite de la grille
+  const side=box.width>room*1.5 && room<330;
+  V.size=Math.floor(side ? Math.min(room,box.width*.56) : Math.min(box.width,room-V.th-gap,470));
   V.pad=Math.max(6,Math.round(V.size*.02));
   V.cell=Math.floor((V.size-2*V.pad)/G.n*V.dpr)/V.dpr; V.size=V.cell*G.n+2*V.pad;
   const spare=Math.max(0,room-V.size-V.th-gap);
@@ -922,10 +942,11 @@ function layoutStage(){
   V.bx=Math.round(box.left+(box.width-V.size)/2);
   V.by=Math.round(box.top+head+Math.max(0,room-V.size-V.th-gap)/2);
   V.tw=V.size; V.tx=V.bx; V.ty=V.by+V.size+gap;
+  if(side){ V.bx=Math.round(box.left); V.by=Math.round(box.top+head+(room-V.size)/2); V.tx=V.bx+V.size+gap; V.ty=V.by; V.tw=box.width-V.size-gap; V.th=V.size; }
   sprites.clear(); panel=paintPanel(); V.ready=true; wake();
 }
 function paintPanel(){
-  const m=14, W=V.size+2*m, H=V.size+V.th+10+2*m, s=layer(W*V.dpr,H*V.dpr), c=s.getContext('2d');
+  const m=14, tx=V.tx-V.bx, ty=V.ty-V.by, W=tx+V.tw+2*m, H=ty+V.th+2*m, s=layer(W*V.dpr,H*V.dpr), c=s.getContext('2d');
   c.scale(V.dpr,V.dpr); c.translate(m,m);
   c.shadowColor='rgba(5,1,20,.6)'; c.shadowBlur=14; c.shadowOffsetY=5;
   c.fillStyle='rgba(20,9,52,.95)'; rr(c,0,0,V.size,V.size,V.pad+10); c.fill();
@@ -939,8 +960,8 @@ function paintPanel(){
     rr(c,x+i,y+i,e-2*i,e-2*i,e*.22); c.fill();
     c.fillStyle='rgba(5,0,22,.28)'; rr(c,x+i,y+i,e-2*i,e*.16,e*.12); c.fill();
   }
-  c.fillStyle='rgba(20,9,52,.55)'; rr(c,0,V.size+10,V.size,V.th,18); c.fill();
-  c.strokeStyle='rgba(190,145,255,.18)'; c.lineWidth=1; rr(c,.5,V.size+10.5,V.size-1,V.th-1,18); c.stroke();
+  c.fillStyle='rgba(20,9,52,.55)'; rr(c,tx,ty,V.tw,V.th,18); c.fill();
+  c.strokeStyle='rgba(190,145,255,.18)'; c.lineWidth=1; rr(c,tx+.5,ty+.5,V.tw-1,V.th-1,18); c.stroke();
   s.m=m; return s;
 }
 const cellX=k=>V.bx+V.pad+(k%G.n)*V.cell, cellY=k=>V.by+V.pad+((k/G.n)|0)*V.cell;
@@ -951,7 +972,10 @@ function slotHome(i){ const p=G.tray[i]; if(!p) return null; const s=SHAPES[p.sh
 
 /* ---------- Boucle : elle ne tourne que s'il y a quelque chose a animer ---------- */
 function wake(){ if(!raf && stage){ lastT=performance.now(); raf=requestAnimationFrame(frame); } }
-function frame(){ raf=0; const now=performance.now(), dt=Math.min(40,now-lastT); lastT=now;
+/* Telephone a la peine : apres une serie d'images lentes, on allege la finesse et les eclats. */
+let lite=false, slow=0;
+function feelSpeed(ms){ if(lite) return; slow=clamp(slow+(ms>30?1:-.5),0,30); if(slow>=24 && !drag){ lite=true; layoutStage(); } }
+function frame(){ raf=0; const now=performance.now(), dt=Math.min(40,now-lastT); if(now-lastT<200) feelSpeed(now-lastT); lastT=now;
   if(G && V.ready && !$('screenGame').classList.contains('hidden') && draw(now,dt)) raf=requestAnimationFrame(frame); }
 
 function draw(now,dt){
@@ -961,13 +985,14 @@ function draw(now,dt){
   cx.drawImage(panel,V.bx-panel.m,V.by-panel.m,panel.width/V.dpr,panel.height/V.dpr);
 
   // halo de combo autour de la grille
-  const want=G.phase?0:clamp((G.combo||0)/COMBO_MAX,0,1);
+  const want=G.phase||G.combo<2?0:clamp(G.combo/COMBO_MAX,0,1);
   if(Math.abs(glow-want)>.01){ glow=lerp(glow,want,1-Math.pow(.9,dt/16)); busy=true; } else glow=want;
   if(glow>.02){
     if(G.combo>=3) busy=true;
     const beat=G.combo>=3 ? .8+.2*Math.sin(now/170) : 1;
-    cx.save(); cx.globalAlpha=glow*beat; cx.lineWidth=3; cx.strokeStyle=G.combo>=4?'#ff9a3d':'#ffd447'; cx.shadowColor=cx.strokeStyle; cx.shadowBlur=18*glow;
-    rr(cx,V.bx,V.by,V.size,V.size,V.pad+10); cx.stroke(); cx.restore();
+    const hot=G.combo>=4, m=22, d=V.dpr, W=Math.round((V.size+2*m)*d);
+    const halo=sprite(hot?'halo2':'halo1',W,W,c=>{ c.scale(d,d); c.lineWidth=3; c.strokeStyle=c.shadowColor=hot?'#ff9a3d':'#ffd447'; c.shadowBlur=14*d; rr(c,m,m,V.size,V.size,V.pad+10); c.stroke(); });
+    cx.globalAlpha=glow*beat; cx.drawImage(halo,V.bx-m,V.by-m,V.size+2*m,V.size+2*m); cx.globalAlpha=1;
   }
 
   // ce que ferait la pose en cours : ombre du bloc et lignes promises a l'explosion
@@ -1029,22 +1054,23 @@ function draw(now,dt){
 
   // compteur de combo, accroche au bord de la grille
   if(G.combo>=2 && !G.phase){
-    const label=`COMBO ×${G.combo}`; cx.save(); cx.font='19px Bangers'; const w=cx.measureText(label).width+66, x=V.bx+V.size/2-w/2, y=V.by-13;
-    cx.fillStyle=G.combo>=4?'#e8590c':'#c98a00'; rr(cx,x,y,w,27,13); cx.fill(); cx.fillStyle='#fff'; cx.textBaseline='middle'; cx.fillText(label,x+13,y+14.5);
-    for(let i=0;i<COMBO_GRACE;i++){ cx.globalAlpha=i<G.grace?1:.28; cx.beginPath(); cx.arc(x+w-42+i*14,y+13.5,4.4,0,7); cx.fill(); }
-    cx.restore();
+    const label=`COMBO ×${G.combo}`, W=170, d=V.dpr;
+    const tab=sprite(`tab${G.combo}${G.grace}`,Math.round(W*d),Math.round(27*d),c=>{ c.scale(d,d); c.font='19px Bangers'; const w=c.measureText(label).width+66, x=(W-w)/2;
+      c.fillStyle=G.combo>=4?'#e8590c':'#c98a00'; rr(c,x,0,w,27,13); c.fill(); c.fillStyle='#fff'; c.textBaseline='middle'; c.fillText(label,x+13,14.5);
+      for(let i=0;i<COMBO_GRACE;i++){ c.globalAlpha=i<G.grace?1:.28; c.beginPath(); c.arc(x+w-42+i*14,13.5,4.4,0,7); c.fill(); } });
+    cx.drawImage(tab,V.bx+V.size/2-W/2,V.by-13,W,27);
   }
 
   // textes qui s'envolent
   if(floats.length){ busy=true; floats=floats.filter(f=>{ const q=(now-f.t0)/f.dur; if(q<0) return true; if(q>=1) return false;
     cx.save(); cx.globalAlpha=q>.72?(1-q)/.28:1; const s=q<.18?outBack(q/.18):1; cx.translate(f.x,f.y-26*outCubic(q)); cx.scale(s,s); if(f.tilt) cx.rotate(f.tilt);
-    cx.font=`${f.size}px Bangers`; cx.textAlign='center'; cx.textBaseline='middle'; cx.lineJoin='round'; cx.lineWidth=f.size*.24; cx.strokeStyle='rgba(28,8,66,.94)'; cx.strokeText(f.text,0,0); cx.fillStyle=f.color; cx.fillText(f.text,0,0); cx.restore(); return true; }); }
+    cx.drawImage(f.img,-f.w/2,-f.h/2,f.w,f.h); cx.restore(); return true; }); }
 
   // le bloc tenu, toujours au-dessus de tout
   if(drag){ const p=G.tray[drag.i];
     const k=outCubic(clamp((now-drag.t0)/130,0,1)); if(k<1||hint) busy=true;
     const sz=lerp(traySize(p),e,k), pos=dragPos(k,sz);
-    cx.save(); cx.shadowColor='rgba(5,0,20,.55)'; cx.shadowBlur=16*k; cx.shadowOffsetY=9*k*V.dpr; drawPiece(p,pos.x,pos.y,sz,{}); cx.restore(); }
+    if(!drag.img) drag.img=heldSprite(p); const m=20*sz/e; cx.drawImage(drag.img,pos.x-m,pos.y-m,drag.w*sz+2*m,drag.h*sz+2*m); }
   if(hint) busy=drawHint(now)||busy;
 
   // score qui defile
@@ -1052,6 +1078,15 @@ function draw(now,dt){
   return busy;
 }
 function drawPiece(p,x,y,sz,o){ SHAPES[p.shape].cells.forEach(([r,c],i)=>drawBlock(x+c*sz,y+r*sz,sz,o.color??p.color,{...o,egg:p.egg===i})); }
+
+/* Le bloc tenu et son ombre, peints une seule fois au moment ou on l'attrape. */
+function heldSprite(p){
+  const s=SHAPES[p.shape], e=V.cell, m=20, d=V.dpr, img=layer((s.w*e+2*m)*d,(s.h*e+2*m)*d), c=img.getContext('2d'), px=Math.round(e*d);
+  c.scale(d,d); c.shadowColor='rgba(5,0,20,.6)'; c.shadowBlur=9*d; c.shadowOffsetY=7*d;
+  s.cells.forEach(([r,k])=>c.drawImage(blockSprite(p.color,px),m+k*e,m+r*e,e,e)); c.shadowColor='transparent';
+  s.cells.forEach(([r,k],i)=>{ c.drawImage(blockSprite(p.color,px),m+k*e,m+r*e,e,e); if(p.egg===i) c.drawImage(eggSprite(px),m+k*e,m+r*e,e,e); });
+  return img;
+}
 
 function drawTray(now){
   let busy=false;
@@ -1069,10 +1104,10 @@ function drawTray(now){
 }
 
 /* ---------- Particules ---------- */
-function addPart(p){ if(parts.length<(REDUCED?40:240)) parts.push({life:0,rot:Math.random()*6,vr:(Math.random()-.5)*.3,g:.32,...p}); }
+function addPart(p){ if(parts.length<(REDUCED||lite?50:200)) parts.push({life:0,rot:Math.random()*6,vr:(Math.random()-.5)*.3,g:.32,...p}); }
 function burst(p){
   const x=p.x+V.cell/2, y=p.y+V.cell/2, col=PAL[p.color%PAL.length];
-  for(let i=0;i<4;i++){ const a=Math.random()*6.28, v=1.6+Math.random()*3.6; addPart({t:'shard',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.8,size:V.cell*(.10+Math.random()*.13),max:480+Math.random()*260,color:col[i%2]}); }
+  for(let i=0;i<(lite?2:4);i++){ const a=Math.random()*6.28, v=1.6+Math.random()*3.6; addPart({t:'shard',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.8,size:V.cell*(.10+Math.random()*.13),max:480+Math.random()*260,color:col[i%2]}); }
   if(Math.random()<.24) addPart({t:'feather',x,y,vx:(Math.random()-.5)*3,vy:-2.6-Math.random()*2,g:.045,size:V.cell*(.42+Math.random()*.22),max:1500+Math.random()*700,vr:(Math.random()-.5)*.05,color:['#fff4dc','#ffc46b','#e07a3a','#2aa198'][(Math.random()*4)|0]});
 }
 function drawPart(p,f,dt){
@@ -1081,7 +1116,7 @@ function drawPart(p,f,dt){
   p.x+=p.vx*f; p.y+=p.vy*f; p.rot+=p.vr*f;
   const k=1-p.life/p.max, s=p.size;
   cx.save(); cx.translate(p.x,p.y); cx.rotate(p.t==='feather'?Math.sin(p.life/260)*.7+p.vr*20:p.rot); cx.globalAlpha=Math.min(1,k*2.4); cx.fillStyle=p.color;
-  if(p.t==='shard'){ const z=s*(.4+.6*k); rr(cx,-z/2,-z/2,z,z,z*.3); cx.fill(); }
+  if(p.t==='shard'){ const z=s*(.4+.6*k); cx.fillRect(-z/2,-z/2,z,z); }
   else if(p.t==='coin'){ cx.scale(Math.cos(p.life/90),1); cx.drawImage(coinSprite(Math.round(s*V.dpr)),-s/2,-s/2,s,s); }
   else { cx.beginPath(); cx.moveTo(0,-s*.55); cx.quadraticCurveTo(s*.34,-s*.1,0,s*.42); cx.quadraticCurveTo(-s*.34,-s*.1,0,-s*.55); cx.fill(); cx.strokeStyle='rgba(60,25,0,.38)'; cx.lineWidth=1; cx.beginPath(); cx.moveTo(0,-s*.4); cx.lineTo(0,s*.62); cx.stroke(); }
   cx.restore(); return true;
@@ -1090,7 +1125,9 @@ function drawFly(f,x,y,k){ const s=V.cell*k, px=Math.round(V.cell*V.dpr); cx.dra
 function flyTo(kind,x,y,el,t0,end){ const b=el.getBoundingClientRect(); flies.push({kind,x0:x,y0:y,x1:b.left+b.width/2,y1:b.top+b.height/2,t0,dur:620+Math.random()*120,bend:(Math.random()-.5)*130,end}); }
 function sayFloat(text,x,y,o={}){
   const size=o.size||30; cx.font=`${size}px Bangers`; const half=cx.measureText(text).width/2+10;
-  floats.push({text,size,x:clamp(x,V.bx+half,Math.max(V.bx+half,V.bx+V.size-half)),y:clamp(y,V.by+size,V.by+V.size-size*.3),t0:performance.now()+(o.delay||0),dur:o.dur||1050,color:o.color||'#fff',tilt:o.tilt||0});
+  const w=half*2+size*.5, h=size*1.7, d=V.dpr, img=layer(w*d,h*d), c=img.getContext('2d');
+  c.scale(d,d); c.translate(w/2,h/2); c.font=cx.font; c.textAlign='center'; c.textBaseline='middle'; c.lineJoin='round'; c.lineWidth=size*.24; c.strokeStyle='rgba(28,8,66,.94)'; c.strokeText(text,0,0); c.fillStyle=o.color||'#fff'; c.fillText(text,0,0);
+  floats.push({img,w,h,x:clamp(x,V.bx+half,Math.max(V.bx+half,V.bx+V.size-half)),y:clamp(y,V.by+size,V.by+V.size-size*.3),t0:performance.now()+(o.delay||0),dur:o.dur||1050,tilt:o.tilt||0});
 }
 function clearFx(){ land={}; pops=[]; parts=[]; floats=[]; rings=[]; flies=[]; trayFx=[{},{},{}]; shake=0; glow=0; loseT=0; eggsInFlight=0; hammerAt=null; }
 
@@ -1181,19 +1218,19 @@ function buzz(kind){ const h=tg?.HapticFeedback; if(!h) return; try{ kind==='win
    ===================================================================== */
 let G = null;
 
-function dealHand(g){
-  const tray=deal(g.grid, g.n, levelOf(g).cfg, g.placed, PAL.length);
+function dealHand(g, sure){                  // sure : main garantie jouable (outil paye)
+  const cfg=levelOf(g).cfg, tray=deal(g.grid, g.n, sure?{...cfg,fair:1,fair2:1}:cfg, g.placed, PAL.length);
   if(g.obj.type==='eggs'){
     let out=g.eggs.filter(Boolean).length;                 // oeufs deja sur la grille
     tray.forEach(p=>{ if(g.done+out<g.obj.goal+3 && Math.random()<EGG_RATE){ p.egg=(Math.random()*SHAPES[p.shape].cells.length)|0; out++; } });
   }
   return tray;
 }
-function levelOf(g){ return (g.mode==='comp' ? ADVENTURE : LEVELS)[g.levelIndex]; }
-function worldOf(g){ return g.mode==='comp' ? ADVENTURE[g.levelIndex].world : g.levelIndex; }
+function levelOf(g){ return g.mode==='comp' ? advLevel(g.levelIndex) : LEVELS[g.levelIndex]; }
+function worldOf(g){ return g.mode==='comp' ? levelOf(g).world : g.levelIndex; }
 
 function freshGame(mode, levelIndex){
-  const lv=(mode==='comp' ? ADVENTURE : LEVELS)[levelIndex], n=8;
+  const lv=mode==='comp' ? advLevel(levelIndex) : LEVELS[levelIndex], n=8;
   const g={
     v:2, mode, levelIndex, n,
     obj: mode==='comp' ? {type:lv.type, goal:lv.goal} : {type:'score', goal:0},
@@ -1220,8 +1257,11 @@ function freshGame(mode, levelIndex){
 /* ---------- Sauvegardes : l'aventure, et une partie libre par difficulte ---------- */
 function validSave(s){
   return !!s && s.v===2 && s.n>0 && Array.isArray(s.grid) && s.grid.length===s.n*s.n && Array.isArray(s.eggs)
-    && Array.isArray(s.tray) && s.tray.length===3 && s.tray.every(p=>!p||SHAPES[p.shape]) && !!s.obj && !!(s.mode==='comp'?ADVENTURE:LEVELS)[s.levelIndex];
+    && s.grid.every(v=>v===null||isColor(v)) && Array.isArray(s.tray) && s.tray.length===3 && s.tray.every(p=>!p||(SHAPES[p.shape]&&isColor(p.color)))
+    && !!s.obj && s.obj.goal>=0 && [s.score,s.done,s.placed,s.elapsed,s.runMs].every(Number.isFinite)
+    && (s.mode==='comp' ? !!advLevel(s.levelIndex) : !!LEVELS[s.levelIndex]);
 }
+const isColor=v=>Number.isInteger(v)&&v>=0&&v<PAL.length;
 /* Une partie commencee avant la v2 reprend la ou elle en etait. */
 function migrateSave(s){
   if(!s || s.v===2 || !Array.isArray(s.grid)) return s;
@@ -1285,7 +1325,7 @@ function startGame(opts={}){
   document.body.classList.toggle('mode-free', G.mode==='free');
   $('toolHammer').style.display = $('toolShuffle').style.display = G.mode==='comp'?'flex':'none';
   $('toolRestart').style.display = G.mode==='free'?'flex':'none';
-  G.selected=null; G.hammerArmed=false; drag=null; hint=null;
+  G.selected=null; G.hammerArmed=false; drag=null; hint=null; stuck=false; clearTimeout(endT);
   clearFx(); shownScore=G.score; resetMood(); paintSky(worldOf(G),true);
   $('legend').classList.toggle('hidden', !!localStorage.getItem('flccb_seen'));
   show('screenGame'); renderAll(); layoutStage();
@@ -1304,17 +1344,19 @@ function setHint(){
   const p=G.tray[i], s=SHAPES[p.shape], r=clamp(3,0,G.n-s.h), c=clamp(3,0,G.n-s.w);
   if(canPlaceOn(G.grid,G.n,p,r,c)) hint={i,r,c,t0:performance.now()+1900};
 }
+/* passe le niveau 12, on quitte la Lune pour l'espace */
+function worldName(i){ return i>=ADVENTURE.length ? t('beyond') : t('worlds')[ADVENTURE[i].world]; }
 function objText(o){ return t('objective')[o.type].replace('%G',fmt(o.goal)); }
 function announce(){
-  const el=$('intro'), w=t('worlds')[worldOf(G)];
+  const el=$('intro');
   el.innerHTML = G.mode==='comp'
-    ? `<div><small>${w}</small><b>${t('levelN').replace('%N',G.levelIndex+1)}</b><span>${objText(G.obj)}</span></div>`
+    ? `<div><small>${worldName(G.levelIndex)}</small><b>${t('levelN').replace('%N',G.levelIndex+1)}</b><span>${objText(G.obj)}</span></div>`
     : `<div><small>${t('free')}</small><b>${t('lvl')[G.levelIndex]}</b><span>${G.bestAtStart?t('toBeat').replace('%S',fmt(G.bestAtStart)):t('noLimit')}</span></div>`;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
 function renderAll(){ renderTitle(); renderHUD(); renderGoal(); renderTools(); }
 function renderTitle(){
-  $('lvlWorld').textContent = G.mode==='comp' ? t('worlds')[worldOf(G)] : t('free');
+  $('lvlWorld').textContent = G.mode==='comp' ? worldName(G.levelIndex) : t('free');
   $('lvlBadge').textContent = G.mode==='comp' ? t('levelN').replace('%N',G.levelIndex+1) : t('lvl')[G.levelIndex];
 }
 function renderHUD(){
@@ -1401,6 +1443,7 @@ function onUp(e){
   if(!d.moved){ G.selected=G.selected===d.i?null:d.i; trayFx[d.i]={back:{...pos,sz,t0:performance.now()}}; wake(); return; }
   if(d.anchor){ G.selected=null; placePiece(d.i,d.anchor.r,d.anchor.c,pos); return; }
   trayFx[d.i]={back:{...pos,sz,t0:performance.now()}}; SFX.back(); wake();
+  if(!anyMoveLeft()) onStuck();
 }
 function cancelDrag(){ if(drag){ trayFx[drag.i]={}; drag=null; } hammerAt=null; if(stage) wake(); }
 /* Alternative au glisser : toucher un bloc, puis la case. */
@@ -1489,7 +1532,7 @@ function chargeTool(){
   addFranc(-TOOL_COST); G.toolsUsed++; renderHUD(); pulse($('chipFranc')); return true;
 }
 function armHammer(){
-  if(!canAct()||G.mode!=='comp') return;
+  if(!canAct()||G.mode!=='comp') return; cancelDrag(); unstick();
   if(G.hammerArmed){ disarmHammer(); if(!anyMoveLeft()) onStuck(); return; }
   if(G.toolsUsed>=MAX_TOOLS){ toast(t('maxTools')); return; }
   if(getFranc()<TOOL_COST){ toast(t('noFranc')); return; }
@@ -1507,13 +1550,13 @@ function smash(at){
   SFX.smash(); buzz('heavy'); disarmHammer(); settle();
 }
 function buyShuffle(){
-  if(!canAct()||G.mode!=='comp') return;
-  if(G.hammerArmed) disarmHammer(); if(!chargeTool()) return;
-  const cfg=levelOf(G).cfg, keep={...cfg}; Object.assign(cfg,{fair:1}); G.tray=dealHand(G); Object.assign(cfg,keep);
+  if(!canAct()||G.mode!=='comp') return; cancelDrag();
+  if(G.hammerArmed) disarmHammer(); if(!chargeTool()) return; unstick();
+  G.tray=dealHand(G,true);
   G.selected=null; trayIn(); SFX.pick(); buzz('medium'); settle();
 }
 function restartFree(){
-  if(!canAct()||G.mode!=='free') return;
+  if(!canAct()||G.mode!=='free') return; cancelDrag();
   const go=()=>{ closeModal(); clearFreeSave(G.levelIndex); G=freshGame('free',G.levelIndex); startGame(); };
   if(G.placed<4){ go(); return; }
   stopTimer(); confirmLoss(t('sureFree').replace('%S',fmt(G.score)), t('restart'), go, ()=>{ closeModal(); startTimer(); });
@@ -1582,10 +1625,10 @@ function onWin(){
   later(showCompWin,1650);
 }
 function showCompWin(){
-  const next=ADVENTURE[G.levelIndex+1]; lockMood('joy');
+  const next=advLevel(G.levelIndex+1), moon=G.levelIndex===ADVENTURE.length-1; lockMood('joy');
   showModal({
-    img:'coeur', cls:'win', title:next?t('bravo'):t('legend1'), score:`+${LEVEL_REWARD} $FRANC`,
-    text: next ? `${t('nextUp')} <b>${t('levelN').replace('%N',G.levelIndex+2)}</b> · ${t('worlds')[next.world]}<br>${objText(next)}` : t('allDone'),
+    img:'coeur', cls:'win', title:moon||!next?t('legend1'):t('bravo'), score:`+${LEVEL_REWARD} $FRANC`,
+    text: next ? `${moon?t('allDone')+'<br>':''}${t('nextUp')} <b>${t('levelN').replace('%N',G.levelIndex+2)}</b> · ${worldName(G.levelIndex+1)}<br>${objText(next)}` : t('allDone'),
     btn1: next?t('nextLevel'):t('seeRun'), btn2:next?t('stopHere'):null,
     action1: next ? ()=>{ G=advanceComp(G); closeModal(); startGame(); persist(); } : finishCompetition,
     action2: finishCompetition
@@ -1597,28 +1640,29 @@ function advanceComp(prev){
   return ng;
 }
 /* Plus rien ne rentre. En aventure, tant qu'un outil est payable, tout n'est pas perdu. */
+let stuck=false;                              // en attente du choix "outil ou vie"
+function unstick(){ if(!stuck) return; stuck=false; clearTimeout(endT); moodLocked=false; mood=''; applyMood('cry'); startTimer(); }
 function onStuck(){
   if(G.phase) return;
   if(toolsLeft()){
-    stopTimer(); lockMood('cry');
-    later(()=>showModal({
+    stuck=true; stopTimer(); lockMood('cry');
+    later(()=>stuck && showModal({
       img:'stupefait', cls:'locked', title:t('stuckTitle'), text:(n=>t(n>1?'stuckText':'stuckText1').replace('%N',n))(Math.min(MAX_TOOLS-G.toolsUsed,Math.floor(getFranc()/TOOL_COST))),
       btn1:'🔄 '+t('shuffle')+' (-200)', btn3:'🔨 '+t('hammer')+' (-200)', btn2:t('giveUp'),
-      action1:()=>{ rescue(); buyShuffle(); }, action3:()=>{ rescue(); armHammer(); }, action2:()=>{ closeModal(); onLose(); }
+      action1:()=>{ closeModal(); buyShuffle(); }, action3:()=>{ closeModal(); armHammer(); }, action2:()=>{ closeModal(); onLose(); }
     }),700);
     return;
   }
   onLose();
 }
-function rescue(){ closeModal(); moodLocked=false; mood=''; applyMood('cry'); startTimer(); }
 
 function onLose(){
-  if(G.phase) return; stopTimer(); G.phase='lost'; G.combo=0;
+  if(G.phase) return; stuck=false; stopTimer(); G.phase='lost'; G.combo=0;
   lockMood('cry'); loseT=performance.now(); SFX.lose(); buzz('lose'); wake();
   if(G.mode==='comp'){
     G.lives--; renderHUD(); pulse($('chipLives')); renderTools();
     if(G.lives>0){ persist(); later(showCompRetry,1500); }
-    else { clearCompSave(); endAdventureRun(G.francEarned||0,G.levelIndex,runElapsed(G),'over',1500); }
+    else { clearCompSave(); endAdventureRun(G.levelIndex,runElapsed(G),'over',1500); }
   } else {
     clearFreeSave(G.levelIndex); setBest(G.levelIndex,G.score);
     const beat=G.score>(G.bestAtStart||0); later(()=>{
@@ -1643,7 +1687,7 @@ function showCompRetry(){
 }
 function finishCompetition(){
   const won=G.phase==='won'; clearCompSave(); closeModal();
-  endAdventureRun(G.francEarned||0, G.levelIndex+(won?1:0), runElapsed(G), won&&!ADVENTURE[G.levelIndex+1]?'done':'quit');
+  endAdventureRun(G.levelIndex+(won?1:0), runElapsed(G), won&&G.levelIndex>=ADVENTURE.length-1?'done':'quit');
 }
 
 /* =====================================================================
@@ -1652,7 +1696,8 @@ function finishCompetition(){
    Record battu : mention RECORD, 1 seul appel Supabase pour l'ecrire, et
    un bouton vers le classement mondial. Sinon : aucun appel.
    ===================================================================== */
-function endAdventureRun(francRun, levelsCleared, runMs, kind, wait=0){
+function endAdventureRun(levelsCleared, runMs, kind, wait=0){
+  const francRun=LEVEL_REWARD*levelsCleared;   // deduit des niveaux, pas d'un compteur
   const before=getMyBest(), beaten=isRecord(francRun,runMs), happy=beaten||kind==='done';
   // consigne tout de suite : fermer l'appli pendant l'animation ne perd rien
   if(beaten) submitRun(francRun,levelsCleared,runMs);     // un appel, et seulement si le record tombe
@@ -1674,7 +1719,8 @@ function endAdventureRun(francRun, levelsCleared, runMs, kind, wait=0){
    ===================================================================== */
 function openCompetition(){
   if(!isHolder){ showLockModal('comp'); return; }
-  $('btnResume').style.display = loadCompSave() ? 'flex' : 'none';
+  const s=loadCompSave(); $('btnResume').style.display = s ? 'flex' : 'none';
+  if(s) $('lblResume').innerHTML=`${t('resume')}<small> · ${t('levelN').replace('%N',s.levelIndex+(s.phase==='won'?2:1))}</small>`;
   renderMyBest(); renderJourney();       // tout est lu en local : zero appel reseau
   show('screenComp');
 }
@@ -1690,7 +1736,8 @@ function newCompetition(){
   const s=loadCompSave(), go=()=>{
     closeModal();
     // le parcours abandonne compte : s'il bat le record, il est consigne
-    if(s && isRecord(s.francEarned||0,runElapsed(s))) submitRun(s.francEarned,s.levelIndex+(s.phase==='won'?1:0),runElapsed(s));
+    const lv=s ? s.levelIndex+(s.phase==='won'?1:0) : 0;
+    if(lv && isRecord(LEVEL_REWARD*lv,runElapsed(s))) submitRun(LEVEL_REWARD*lv,lv,runElapsed(s));
     clearCompSave(); G=freshGame('comp',0); startGame(); persist();
   };
   if(s && (s.levelIndex>0||s.placed>3)) confirmLoss(t('sureComp').replace('%N',s.levelIndex+1), t('neww'), go, ()=>{ closeModal(); resumeCompetition(); });
@@ -1978,9 +2025,11 @@ function showModal({img,cls,title,score,compare,text,btn1,btn2,btn3,action1,acti
   cancelDrag(); $('modalOverlay').classList.add('show');
 }
 function closeModal(){ $('modalOverlay').classList.remove('show'); }
-function modalAction1(){ if(_a1)_a1(); }
-function modalAction2(){ if(_a2)_a2(); }
-function modalAction3(){ if(_a3)_a3(); }
+/* un message ne repond qu'une fois : un double appui ne declenche rien de plus */
+function answer(f){ _a1=_a2=_a3=null; if(f) f(); }
+function modalAction1(){ answer(_a1); }
+function modalAction2(){ answer(_a2); }
+function modalAction3(){ answer(_a3); }
 
 /* Comparatif "cette partie" vs "ton record", affiche en fin de partie Aventure.
    `best` est le record AVANT la partie, pour que la comparaison ait du sens. */
@@ -2048,6 +2097,8 @@ window.addEventListener('load',()=>{
     safe(()=>{ if(tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes(); });
     safe(()=>{ if(tg.isVersionAtLeast('6.1')) tg.BackButton.onClick(goBack); });
     safe(()=>tg.onEvent('viewportChanged',()=>layoutStage()));
+    // le jeu se joue debout : quand Telegram le permet, on fige l'orientation
+    safe(()=>{ if(tg.isVersionAtLeast('8.0') && innerHeight>innerWidth) tg.lockOrientation(); });
   }
   paintSky(0,false); renderSound(); setLang(lang);
 
@@ -2061,7 +2112,7 @@ window.addEventListener('load',()=>{
   document.addEventListener('visibilitychange',()=>{
     const playing=G && !$('screenGame').classList.contains('hidden'); if(!playing) return;
     if(document.hidden){ if(!G.phase) persist(); stopTimer(); cancelDrag(); }
-    else { if(!$('modalOverlay').classList.contains('show')) startTimer(); wake(); }
+    else { if(!stuck && !$('modalOverlay').classList.contains('show')) startTimer(); wake(); }
   });
   detectHolder();
 });

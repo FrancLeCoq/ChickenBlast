@@ -37,14 +37,15 @@ Sans fin, avec un record par difficulté. Les blocs grossissent au fil de la par
 
 ### 🏆 Aventure (réservée aux holders $FRANC)
 
-**12 niveaux, 4 mondes, 3 vies**, du poulailler jusqu'à la Lune. Trois sortes d'objectifs :
+**3 vies** pour aller du poulailler à la Lune (12 niveaux, 4 mondes), **puis dans l'Espace** : des niveaux toujours plus durs, jusqu'à la dernière vie (niveau 50 au maximum). Trois sortes d'objectifs :
 
 | Monde | Niveaux | Objectifs |
 |-------|---------|-----------|
 | 🐔 Le Poulailler | 1 à 3 | 6 lignes · 8 œufs d'or · 400 points |
-| 🏡 Le Village | 4 à 6 | 10 lignes · 12 œufs d'or · 700 points |
-| 🗼 Paris | 7 à 9 | 14 lignes · 14 œufs d'or · 1 000 points |
-| 🌙 La Lune | 10 à 12 | 18 lignes · 1 300 points · 24 œufs d'or |
+| 🏡 Le Village | 4 à 6 | 10 lignes · 14 œufs d'or · 700 points |
+| 🗼 Paris | 7 à 9 | 14 lignes · 16 œufs d'or · 1 000 points |
+| 🌙 La Lune | 10 à 12 | 18 lignes · 24 œufs d'or · 1 400 points |
+| 🚀 L'Espace | 13 et + | de plus en plus de lignes, d'œufs et de points, avec de plus gros blocs |
 
 Un **œuf d'or** se ramasse en faisant exploser la ligne ou la colonne où il est caché.
 
@@ -58,7 +59,7 @@ Un **œuf d'or** se ramasse en faisant exploser la ligne ou la colonne où il es
 ### Système de points $FRANC (mode Aventure)
 
 - Banque de départ : **200 $FRANC** (une seule fois, jamais négative)
-- Niveau terminé : **+600 $FRANC**, soit **7 200** au maximum sur un parcours complet
+- Niveau terminé : **+600 $FRANC**, soit **7 200** en atteignant le bout de la Lune, et davantage dans l'Espace
 - Outil : **−200 $FRANC** (max **2 par niveau**)
   - 🔨 **Marteau** : casse une zone de 3×3
   - 🔄 **Nouveaux blocs** : remplace les trois blocs en attente
