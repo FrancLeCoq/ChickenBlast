@@ -122,6 +122,9 @@ Français 🇫🇷 / Anglais 🇬🇧 — bascule via les drapeaux, préférence
 Un seul fichier, `index.html` : aucun build, aucune dépendance hormis le script Telegram. Visuels, polices (Bangers et Fredoka One, licence OFL) et sons (synthétisés) sont embarqués.
 
 - La grille, les blocs et les effets sont dessinés sur un **canvas** qui s'arrête dès que plus rien ne bouge, pour ménager la batterie.
+- **Cinq décors de nuit** (poulailler, village, Paris, Lune, Espace) sont peints par le code, sans aucune image à télécharger. La grille, les boutons et les cartes prennent les couleurs du monde traversé.
+- Chaque couleur de bloc porte son **symbole** (cœur, flamme, étoile, trèfle, goutte, lune, fleur, diamant), utile aussi aux daltoniens.
+- Si le téléphone peine, le jeu **allège ses effets tout seul** ; il respecte aussi le réglage « réduire les animations ».
 - Les règles (`MOTEUR` dans le code) sont séparées de l'affichage, donc simulables : la difficulté a été équilibrée avec un robot joueur.
 - Le chrono, qui départage les ex aequo, ne compte que le temps réellement joué.
 - La version précédente du jeu est conservée sur la branche `sauvegarde/v1-2026-12-26`.
